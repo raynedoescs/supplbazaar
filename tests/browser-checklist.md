@@ -1,5 +1,18 @@
 # Browser QA
 
+## Wellness, starter check, larger text, Hindi and search pages — 13–14 November 2026
+
+- **Search pages:** `learn/iron/index.html` and `learn/index.html` render like the app, with no scripts, console errors or horizontal overflow at 375 px. `tests/pages.test.js` checks all 20 pages for one title, one h1, a description, a canonical address and working local links.
+- **Routes:** `#/wellness`, `#/care`, `#/care/doctor`, `#/care/mind`, `#/care/ayush`, `#/yoga`, `#/sathi`, `#/trainers`, `#/membership`, `#/start` and the three new shop groups all render with correct titles, no missing icons, no "undefined" text and no element past the right edge at 375 px. An unknown care id returns Home.
+- **Launching-soon state:** each service page shows one email button; the counselling page shows 112 and 14416; Sathi shows 112 and 14567.
+- **Menu:** four links fit exactly at 375 px. With the account icon shown, the menu drops below the wordmark instead of overflowing.
+- **Where should I start?:** submitting blank names the first unanswered question. Plant-based Yes, daylight Sometimes and heavy periods Yes suggested Iron, Vitamin B12 and Zinc with their reasons. "Change my answers" kept all 14 answers.
+- **Next steps:** iron, all 3s, male aged 60–74 gave 6/10 with "Get a blood test", "Talk to a doctor" and "Sathi 60+", placed after Food comes first and before the action buttons.
+- **Larger text:** scales the page 1.2× with no overflow, the footer button shows as pressed, and the choice is stored and cleared correctly.
+- **Hindi:** the menu, footer and the whole Sathi page switch to Hindi (only the brand name stays in Latin letters), `lang="hi"` is set on translated elements, and switching back restores every English string.
+- No console errors throughout.
+- **Not tested:** real phones, Safari and Firefox, a screen reader reading the Hindi, and how each email app handles the pre-filled subject. Nothing here has run with real professionals, payments or a live Supabase project.
+
 ## Trust pages — 5 November 2026
 
 - `#/about`, `#/how-it-works`, `#/contact`, `#/terms` and `#/privacy` all render with the correct titles and owner details, and no placeholder text remains.

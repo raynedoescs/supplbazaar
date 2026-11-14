@@ -15,7 +15,11 @@
       { id: "vitamins", name: "Vitamins", icon: "capsule", accent: "#ffe34b", tint: "#fffced", onAccent: "#111111", order: 1 },
       { id: "minerals", name: "Minerals", icon: "crystal", accent: "#b5e6a2", tint: "#f3faef", onAccent: "#111111", order: 2 },
       { id: "electrolytes", name: "Hydration", icon: "drop", accent: "#91bafa", tint: "#f1f6ff", onAccent: "#111111", order: 3 },
-      { id: "everyday", name: "Everyday essentials", icon: "bottle", accent: "#fa7465", tint: "#fff4f1", onAccent: "#111111", order: 4 }
+      { id: "everyday", name: "Everyday essentials", icon: "bottle", accent: "#fa7465", tint: "#fff4f1", onAccent: "#111111", order: 4 },
+      // Added 13 November 2026 for home fitness, recovery and yoga products. No medical claims on massagers or heating pads.
+      { id: "fitness", name: "Home fitness", icon: "dumbbell", accent: "#fa7465", tint: "#fff4f1", onAccent: "#111111", order: 5 },
+      { id: "recovery", name: "Recovery", icon: "shield", accent: "#c9b8f5", tint: "#f7f4fe", onAccent: "#111111", order: 6 },
+      { id: "yoga-gear", name: "Yoga gear", icon: "lotus", accent: "#b5e6a2", tint: "#f3faef", onAccent: "#111111", order: 7 }
     ]
   };
 

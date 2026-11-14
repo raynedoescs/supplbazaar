@@ -264,7 +264,10 @@ summary { cursor: pointer; min-height: 48px; padding: 12px 0; font-weight: 650; 
 .site-nav .nav-account:not(.signed-in) { border-color: var(--ink); }
 @media (max-width: 420px) {
   .site-nav { gap: 2px; }
-  .site-nav a:not(.nav-account) { padding: 0 9px; }
+  .site-nav a:not(.nav-account) { padding: 0 6px; }
+  /* Four links plus the account icon can be wider than a small phone: the menu then drops below the wordmark. */
+  .site-header { flex-wrap: wrap; row-gap: 0; }
+  .site-nav { margin-left: auto; }
   .site-nav a:not(.nav-account) .icon { display: none; }
 }
 .footer-links { display: flex; flex-wrap: wrap; gap: 0 14px; }
@@ -418,6 +421,74 @@ a.jump { display: inline-flex; align-items: center; text-decoration: none; }
 @media (max-width: 420px) {
   .wordmark { font-size: 31px; }
 }
+/* Wellness pages (13 November 2026): Care, Yoga, Sathi 60+, Trainers, Membership, next steps, starter. */
+.svc { padding-top: 6px; }
+.svc > p { margin-top: 14px; font-size: 15px; }
+.svc > h2 { margin: 34px 0 12px; font-size: 24px; }
+.svc > .button { margin-top: 18px; }
+.svc-hero { padding: 22px 21px 24px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--accent); color: var(--on-accent); }
+.svc-hero .icon-badge { margin-bottom: 14px; }
+.svc-hero h1 { margin: 8px 0 10px; font-size: clamp(31px, 8.4vw, 40px); }
+.svc-hero .lead { font-size: 16px; line-height: 1.5; }
+.svc-list { display: grid; gap: 10px; margin-top: 18px; }
+.svc-card { display: flex; align-items: center; gap: 14px; padding: 15px 16px; border: 1.5px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); text-decoration: none; }
+.svc-card .icon-badge { background: var(--accent); }
+.svc-card-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.svc-card-text b { font-size: 16px; font-weight: 800; }
+.svc-card-text span { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.starter-cta { margin: 12px 0; }
+.home-section > .starter-cta { margin: 12px 0 0; }
+.soon-box, .verify-box, .helplines { margin-top: 22px; padding: 16px 18px; border: 1.5px solid var(--ink); border-radius: 4px; background: #fff; }
+.soon-box p + p, .verify-box p + p { margin-top: 8px; font-size: 14px; line-height: 1.55; }
+.soon-box .button { margin-top: 14px; }
+.verify-box { border-style: dashed; }
+.helplines ul { display: grid; gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; }
+.helplines li { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.helplines a { display: inline-flex; align-items: center; justify-content: center; min-width: 76px; min-height: 44px; padding: 0 10px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--accent); font-size: 17px; text-decoration: none; }
+.tick-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 14.5px; line-height: 1.5; }
+.tick-list li { display: flex; gap: 10px; }
+.tick-list .icon { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px; }
+.person-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.person-card { padding: 16px 18px; border: 1.5px solid var(--ink); border-radius: 4px; background: #fff; }
+.person-card h3 { font-size: 17px; }
+.person-card p { margin-top: 4px; font-size: 14px; }
+.person-proof { display: flex; align-items: center; gap: 7px; font-weight: 700; }
+.person-proof .icon { width: 16px; height: 16px; }
+.person-card .button { margin-top: 12px; }
+.timetable { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border: 1.5px solid var(--ink); border-radius: 4px; background: #fff; }
+.timetable li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; border-bottom: 1px solid #d7d7d7; }
+.timetable li:last-child { border-bottom: 0; }
+.timetable div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.timetable b { font-size: 15px; }
+.timetable span { font-size: 12.5px; color: var(--muted); }
+.soon-tag { flex: 0 0 auto; padding: 4px 9px; border: 1.5px solid var(--ink); border-radius: 999px; font-size: 11px !important; font-weight: 750; color: var(--ink) !important; }
+.workshop-list { margin-top: 12px; }
+.svc-week { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.svc-week li { display: flex; gap: 14px; }
+.svc-week .icon-badge { background: var(--accent); }
+.svc-week div { display: flex; flex-direction: column; gap: 2px; }
+.svc-week b { font-size: 16px; }
+.svc-week span { font-size: 14px; line-height: 1.5; }
+.svc-week .when { font-size: 11px; font-weight: 750; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.plan-list { display: grid; gap: 12px; margin: 20px 0 12px; padding: 0; list-style: none; }
+.plan { padding: 18px 20px 20px; border: 1.5px solid var(--ink); border-radius: 4px; background: #fff; }
+.plan.highlight { background: var(--accent); }
+.plan-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.plan-head h2 { font-size: 26px; }
+.plan-for { font-size: 11px; font-weight: 750; letter-spacing: 1px; text-transform: uppercase; }
+.plan-price { margin: 6px 0 14px; font-size: 15px; font-weight: 800; }
+.next-steps { margin-top: 34px; padding-top: 26px; border-top: 1px solid #b4b4b4; }
+.next-steps h2 { margin: 8px 0 4px; }
+.starter .choice-group legend { font-size: 15px; line-height: 1.4; }
+.starter-result .nutrient-list { margin-bottom: 8px; }
+/* Footer tools: larger text and language. */
+.footer-tools { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 0 100%; padding: 4px 0 6px; }
+.footer-tools button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--ink); border-radius: 3px; background: #fff; font-size: 12px; font-weight: 750; color: var(--ink); }
+.footer-tools button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.footer-tools .icon { width: 16px; height: 16px; }
+.language-note { flex: 1 0 100%; padding-bottom: 6px; font-size: 12px; }
+/* Larger text: scales the whole column. Chosen from the footer or the Sathi page. */
+html.big-text .shell { zoom: 1.2; }
 /* Motion (owner-approved 22 October 2026). Everything below is switched off by prefers-reduced-motion. */
 /* 1A: hero icons pop in one after another, then bob gently */
 .hero-art .hero-disc { animation: heroPop 500ms cubic-bezier(.3, 1.6, .5, 1) both, heroBob 2.4s ease-in-out infinite; animation-delay: calc(var(--enter, 0ms) + var(--i, 0) * 120ms), calc(var(--enter, 0ms) + 800ms + var(--i, 0) * 250ms); }
@@ -467,8 +538,8 @@ main.tr-wipe { animation: wipeContent 560ms linear both; }
 @keyframes lineIn { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
 /* 7A: cards and buttons lift onto a hard ink block on hover, and press back down */
 @media (hover: hover) and (pointer: fine) {
-  .category-card, .nutrient-card, .product-card, .shop-banner, .learn-link-card, .button, .chip { transition: transform 150ms ease, box-shadow 150ms ease, background-color 120ms ease, color 120ms ease; }
-  .category-card:hover, .nutrient-card:hover, .product-card:hover, .shop-banner:hover, .learn-link-card:hover, .button:hover, .chip:hover { transform: translate(-3px, -3px); box-shadow: 4px 4px 0 var(--ink); }
+  .category-card, .nutrient-card, .product-card, .shop-banner, .learn-link-card, .button, .chip, a.svc-card { transition: transform 150ms ease, box-shadow 150ms ease, background-color 120ms ease, color 120ms ease; }
+  .category-card:hover, .nutrient-card:hover, .product-card:hover, .shop-banner:hover, .learn-link-card:hover, .button:hover, .chip:hover, a.svc-card:hover { transform: translate(-3px, -3px); box-shadow: 4px 4px 0 var(--ink); }
   .category-card:active, .nutrient-card:active, .product-card:active, .shop-banner:active, .learn-link-card:active, .button:active, .chip:active { transform: translate(0, 0); box-shadow: 0 0 0 var(--ink); }
 }
 @media (prefers-reduced-motion: reduce) {

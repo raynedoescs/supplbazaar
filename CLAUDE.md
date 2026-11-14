@@ -48,7 +48,9 @@ Home → category → nutrient → ten questions → final score and general gui
 
 **Best sellers, About you and Learn (approved 22 October 2026).** The owner asked for: (1) the home product section to say "Our best sellers" and show four products then "Shop all products", with a `bestSeller` tick to be set by them later (until then the first four show); (2) a shop link on every result score; (3) a clear "About you" step before the quiz (sex, age, and for women pregnancy and menopause), with an equivalent replacement for sex-specific questions so every person sees exactly ten; (4) a third menu section, Learn, a library of nutrient guides summarising the government fact sheets, in a softer rounded Apple-like style (Learn only; the rest of the site keeps its flat bold look); and result pages that link to Learn instead of government sites (the sources stay at the bottom of each Learn page). The profile is memory-only; sex, age group and menopause are saved with a check-in only after consent. See README "About you and the Learn library".
 
-No analytics, tracking, ads, payments, cart/checkout, PWA/service worker, admin UI or multiple languages. Guest answers live in memory only and are cleared by refresh or closing the tab.
+**Wellness, search pages and starter check (13–14 November 2026).** The owner said "now everything we have talked about implementing, build it". Built: static search pages (`tools/build-pages.js` → `learn/`, `sitemap.xml`, `robots.txt`; PUBLISHED), and, committed locally but NOT pushed because the owner is preparing a patent filing: the Wellness menu (`#/wellness`, `#/care[/doctor|mind|ayush]`, `#/yoga`, `#/sathi`, `#/trainers`, `#/membership`) from `data/services.js`, next steps on results (`services.routing`, pure logic in `js/pathways.js`), "Where should I start?" (`#/start`, `data/starter.js`), a larger-text button and Hindi (beta) for the menu, Wellness hub and Sathi page (`data/i18n-hi.js`, a text-node dictionary applied after each render). Do not push these without the owner's say-so. See README "Wellness, search pages and the starter check".
+
+No analytics, tracking, ads, payments, cart/checkout, PWA/service worker or admin UI. Hindi is a partial beta; medical text stays English until reviewed. Guest answers live in memory only and are cleared by refresh or closing the tab.
 
 No framework, build step, npm packages or runtime dependencies. Use plain HTML, CSS and vanilla JavaScript with classic script tags. Data attaches to `window.SUPL`. Do not convert to ES modules or fetch local JSON; opening `index.html` directly must remain supported.
 
@@ -73,6 +75,11 @@ The app must also work on ordinary static hosts and under a hosted subdirectory,
 | `data/affiliate-links.js` | Quiz-result Amazon URLs, disclosure and placeholder warnings |
 | `data/products.js` | Shop categories and products; example-product warnings |
 | `data/learn.js` | Learn library entries per nutrient (reference tables checked against `typicalIntake`) |
+| `data/services.js` | Wellness: sections, care services, yoga, Sathi 60+, trainers, membership plans, result routing |
+| `data/starter.js` | "Where should I start?" questions and nutrient weights |
+| `data/i18n-hi.js` | Hindi (beta) text pairs |
+| `js/pathways.js` | Pure starter suggestions and result routing; tested by `tests/pathways.test.js` |
+| `tools/build-pages.js` | Generates `learn/**/index.html`, `sitemap.xml`, `robots.txt`; run after data changes (`tests/pages.test.js` checks) |
 | `images/products/` | Product photos referenced by `image` |
 | `tests/load-data.js` | Loads the data scripts actually registered in index.html using Node's VM |
 | `tests/scoring.test.js` | Scoring boundaries, reversals, weights, invalid inputs and immutability |
@@ -186,7 +193,7 @@ Affiliate links:
 - Appear only if score is at least 5 and valid links exist.
 - All URLs and Associate disclosure stay in `data/affiliate-links.js`.
 - Arrays contain 1–3 `{ label, url }` objects keyed by nutrient id.
-- All fourteen current entries still use the intentional `YOUR-TAG-21` placeholder; console/validator warnings are expected. Vitamin A, iodine, selenium, copper and phosphorus deliberately have none.
+- All thirteen current entries still use the intentional `YOUR-TAG-21` placeholder; console/validator warnings are expected. The six test-first nutrients (iron since 14 November 2026, vitamin A, iodine, selenium, copper, phosphorus) deliberately have none.
 - Large full-width category-colored buttons; text only, no Amazon logos or product health claims.
 - `target="_blank"` and `rel="sponsored noopener noreferrer"`.
 - Disclosure: “As an Amazon Associate I earn from qualifying purchases.”
@@ -229,6 +236,8 @@ node tests/validate-data.js
 node tests/validate-data.test.js
 node tests/summary.test.js
 node tests/account.test.js
+node tests/pathways.test.js
+node tests/pages.test.js
 node --check js/app.js
 ```
 

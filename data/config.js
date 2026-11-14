@@ -45,6 +45,8 @@
       // In the owner's own words (5 November 2026).
       story: "My father was always passionate about health and nutrition, and he is my inspiration."
     },
+    // Your social pages. Leave a value empty to hide that link. Full https addresses only.
+    social: { youtube: "", instagram: "", facebook: "" },
     // Date shown on the Terms of use and How it works pages. Update it when you change either page.
     pagesUpdated: "5 November 2026",
     copy: {

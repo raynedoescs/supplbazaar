@@ -653,6 +653,16 @@ Written 23 October 2026. Same rules as the other nutrients: answers 1–5, 1 is 
 - The automatic age and menopause factors and their weights.
 - All reference values are US/WHO figures and have not been reconciled with ICMR-NIN guidance.
 
+## Wellness, result routing and "Where should I start?" (added 13–14 November 2026)
+
+Not yet published. For clinical and legal review before it is:
+
+- **Result routing** (`data/services.js` → `routing`): Moderate or High on a test-first nutrient (iron, vitamin A, iodine, selenium, copper, phosphorus) shows "Get a blood test" then "Talk to a doctor". High on any other nutrient, or Moderate on a high-caution or no-routine-test nutrient, shows "Talk to a doctor". Low shows nothing. People aged 60 or over also see the Sathi programme. A reviewer should confirm these rules and the step wording.
+- **"Where should I start?"** (`data/starter.js`): 14 questions, answers No / Sometimes / Yes (0, 0.5, 1). Each maps to nutrients with the weight their own check-in gives the same factor: plant-based diet (B12 3, zinc 3, iron 2, iodine 2, selenium 2, omega-3 2, choline 2); few fruit and vegetables (vitamin C 3, fibre 3, folate 3, vitamin A 3, potassium 2); little dairy (calcium 3, iodine 2); little daylight (vitamin D 3, calcium 1); little oily fish (omega-3 3, vitamin D 2); non-iodised salt (iodine 3); refined or packaged food (fibre 2, magnesium 2); heavy drinking (B6 3, folate 3, magnesium 3, phosphorus 3, zinc 2); smoking (vitamin C 3); acid-reducing medicine or metformin (B12 3, magnesium 2, iron 1); water tablets or laxatives (potassium 3, sodium 3, magnesium 2, zinc 1); stomach or bowel condition or surgery (B12, iron, zinc, magnesium, copper, vitamin A, vitamin D, potassium 3 each; folate, selenium, omega-3 2 each); heavy periods (iron 3); age 60 or over (each nutrient's own age weight). The three highest totals are suggested as check-ins to take first, with the wording "These are starting points... They are not results and say nothing about your levels." **Flags:** combining questions (for example acid reducers with metformin, or all bowel conditions together) is coarser than the individual check-ins; "refined or packaged food → magnesium" is an approximation of the magnesium food question.
+- **Care pages:** the professional-verification statements (NMC / State Medical Council and the Telemedicine Practice Guidelines 2020; RCI for clinical psychologists; National Commission for Homoeopathy; National Commission for Indian System of Medicine; Yoga Certification Board) and helpline numbers (112, Tele-MANAS 14416, Elderline 14567) should be confirmed by a lawyer or compliance adviser. The AYUSH page states it is not a substitute for medical treatment.
+- **Yoga, Sathi and Trainers:** exercise safety notes ask people to check with a doctor first. The Sathi "family note" is described as shared only if the parent agrees.
+- **Hindi (beta):** only navigation, the Wellness hub and the Sathi page are translated. No medical guidance is translated.
+
 ## Review decisions still needed
 
 - Verify adult references and safety limits against NIH ODS and the applicable ICMR-NIN guidance for India. Values are not interchangeable across agencies or life stages.

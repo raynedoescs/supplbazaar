@@ -102,6 +102,7 @@ function validate(S) {
   validateShop(S, { errors, warnings, ratios, requireValue, text });
   validateAccounts(S, { warnings, requireValue, text });
   validateProfileAndLearn(S, { requireValue, text });
+  validateWellness(S, { warnings, requireValue, text });
   return { errors, warnings, ratios };
 }
 
@@ -153,6 +154,104 @@ function validateProfileAndLearn(S, { requireValue, text }) {
     // The upper limit shown on Learn must agree with the one on the result page.
     if (n.upperLimitNote) {
       for (const num of numbers(L.tooMuch)) requireValue(numbers(n.upperLimitNote).includes(num), id + ": tooMuch figure " + num + " is not in upperLimitNote");
+    }
+  }
+}
+
+// Site details, data/services.js (Wellness), data/starter.js and data/i18n-hi.js.
+function validateWellness(S, { warnings, requireValue, text }) {
+  const https = url => { try { return new URL(url).protocol === "https:"; } catch (_) { return false; } };
+  const icons = S.icons || {};
+  const hasIcon = name => Object.prototype.hasOwnProperty.call(icons, name);
+  const list = value => Array.isArray(value) && value.length > 0 && value.every(text);
+
+  requireValue(/^https:\/\/.+\/$/.test(S.config.siteUrl || ""), "config.siteUrl must be an https address ending in /");
+  const o = S.config.owner;
+  requireValue(o && text(o.name) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email || "") && text(o.city) && text(o.story), "config.owner needs name, email, city and story");
+  for (const [key, url] of Object.entries(S.config.social || {})) requireValue(url === "" || https(url), "config.social." + key + " must be empty or an https address");
+
+  const sv = S.services;
+  if (sv) {
+    const sectionIds = new Set();
+    for (const s of sv.sections || []) {
+      requireValue(/^[a-z0-9-]+$/.test(s.id || "") && !sectionIds.has(s.id), "Wellness section: invalid or duplicate id " + s.id);
+      sectionIds.add(s.id);
+      requireValue(text(s.name) && text(s.blurb) && /^#\/[a-z-]+$/.test(s.route || "") && hasIcon(s.icon), "Wellness section " + s.id + ": needs name, blurb, route and a known icon");
+      const hex = ["accent", "tint", "onAccent"].every(key => /^#[0-9a-f]{6}$/i.test(s[key]));
+      requireValue(hex && contrast(s.accent, "#111111") >= 4.5 && contrast(s.tint, "#505050") >= 4.5, "Wellness section " + s.id + ": colours missing or text contrast below 4.5:1");
+    }
+    const lines = new Set((sv.helplines || []).map(h => h.name));
+    requireValue((sv.helplines || []).every(h => text(h.name) && /^\d{3,5}$/.test(h.number) && text(h.note)) && lines.has("Emergency"), "Wellness: helplines need name, number and note, including Emergency");
+    const knownLines = names => (names || []).every(n => lines.has(n));
+    requireValue(text(sv.soon), "Wellness: soon text is required");
+
+    const careIds = new Set();
+    for (const c of sv.care || []) {
+      requireValue(/^[a-z0-9-]+$/.test(c.id || "") && !careIds.has(c.id), "Care: invalid or duplicate id " + c.id);
+      careIds.add(c.id);
+      requireValue(text(c.name) && text(c.tagline) && text(c.about) && text(c.verify) && text(c.note) && list(c.expect) && hasIcon(c.icon) && knownLines(c.helplines), "Care " + c.id + ": missing text, icon or unknown helpline");
+      for (const p of c.providers || []) requireValue(text(p.name) && text(p.registration) && text(p.council) && https(p.bookUrl), "Care " + c.id + ": every professional needs a name, registration number, council and https booking link");
+    }
+    const mind = (sv.care || []).find(c => c.id === "mind");
+    requireValue(!mind || (mind.helplines || []).includes("Tele-MANAS"), "Care: the counselling page must show the Tele-MANAS helpline");
+    requireValue(sv.lab && (sv.lab.bookUrl === "" || (https(sv.lab.bookUrl) && text(sv.lab.partner))), "Wellness: lab.bookUrl must be empty, or https with a partner name");
+
+    const y = sv.yoga;
+    requireValue(y && text(y.intro) && text(y.verify) && text(y.safety) && text(y.mode), "Yoga: intro, verify, safety and mode are required");
+    for (const c of (y && y.classes) || []) requireValue(text(c.day) && text(c.slot) && text(c.name) && text(c.level) && Number.isInteger(c.minutes) && (c.joinUrl === "" || https(c.joinUrl)), "Yoga class " + c.name + ": needs day, slot, level, minutes and an empty or https joinUrl");
+    for (const w of (y && y.workshops) || []) requireValue(text(w.name) && text(w.about), "Yoga workshop needs a name and description");
+    for (const t of (y && y.teachers) || []) requireValue(text(t.name) && text(t.certificate), "Yoga: every teacher needs a name and certificate number");
+
+    const d = sv.sathi;
+    requireValue(d && text(d.intro) && text(d.promise) && text(d.safety) && list(d.belonging) && list(d.easy) && knownLines(d.helplines) && (d.helplines || []).includes("Elderline"), "Sathi: missing text, or the Elderline helpline is not shown");
+    for (const w of (d && d.week) || []) requireValue(text(w.name) && text(w.when) && text(w.about) && hasIcon(w.icon), "Sathi week item " + w.name + ": needs name, when, about and a known icon");
+
+    const t = sv.trainers;
+    requireValue(t && text(t.intro) && text(t.verify) && text(t.safety) && list(t.specialities), "Trainers: intro, verify, safety and specialities are required");
+    for (const p of (t && t.trainers) || []) requireValue(text(p.name) && text(p.certificate) && https(p.bookUrl), "Trainers: every trainer needs a name, certificate number and https booking link");
+
+    const m = sv.membership;
+    requireValue(m && text(m.intro) && text(m.note) && text(m.physical) && Array.isArray(m.plans) && m.plans.length >= 2, "Membership: intro, note, physical and at least two plans are required");
+    for (const p of (m && m.plans) || []) requireValue(/^[a-z0-9-]+$/.test(p.id || "") && text(p.name) && text(p.forWhom) && list(p.features) && (p.price === null || (Number.isFinite(p.price) && p.price >= 0)), "Membership plan " + p.id + ": needs name, forWhom, features and a price (number or null)");
+
+    const r = sv.routing;
+    requireValue(r && r.steps && Array.isArray(r.rules), "Wellness routing: rules and steps are required");
+    const bands = new Set(S.config.bands.map(b => b.id));
+    const kinds = new Set(["test-first", "no-test", "high", "standard"]);
+    for (const rule of (r && r.rules) || []) requireValue(list(rule.bands) && rule.bands.every(b => bands.has(b)) && list(rule.classes) && rule.classes.every(k => kinds.has(k)) && list(rule.steps) && rule.steps.every(id => r.steps[id]), "Wellness routing: a rule names an unknown band, class or step");
+    requireValue(((r && r.seniorSteps) || []).every(id => r.steps[id]), "Wellness routing: seniorSteps names an unknown step");
+    for (const [id, step] of Object.entries((r && r.steps) || {})) requireValue(text(step.title) && text(step.text) && hasIcon(step.icon) && (step.route === "" || /^#\/[a-z/-]+$/.test(step.route)), "Wellness routing step " + id + ": needs title, text, known icon and an empty or #/ route");
+    // A Low result must never be pushed towards a consultation or test.
+    requireValue(((r && r.rules) || []).every(rule => !rule.bands.includes("low")), "Wellness routing: Low results must not be routed to services");
+    // Services may never be described as curing or guaranteeing anything.
+    requireValue(!/\bcures?\b|\bguarantee[sd]?\b|\bmiracle\b/i.test(JSON.stringify(sv)), "Wellness: remove cure, guarantee or miracle wording");
+  }
+
+  const st = S.starter;
+  if (st) {
+    const nutrientIds = new Set((S.nutrients || []).map(n => n.id));
+    const seen = new Set();
+    requireValue(text(st.intro) && text(st.resultNote) && text(st.nothing) && Number.isInteger(st.show) && st.show >= 1 && st.show <= 5, "Starter: intro, resultNote, nothing and show (1–5) are required");
+    requireValue(Array.isArray(st.questions) && st.questions.length >= 8 && st.questions.length <= 16, "Starter: expected 8–16 questions");
+    for (const q of st.questions || []) {
+      requireValue(/^[a-z0-9-]+$/.test(q.id || "") && !seen.has(q.id), "Starter: invalid or duplicate question id " + q.id);
+      seen.add(q.id);
+      requireValue(text(q.text) && text(q.topic) && q.topic.length <= 40 && ["ysn", "yn"].includes(q.answers), "Starter " + q.id + ": needs text, a topic of at most 40 characters and answers ysn or yn");
+      if (q.age) { requireValue((S.nutrients || []).some(n => n.ageWeight), "Starter " + q.id + ": no nutrient has an ageWeight"); continue; }
+      const entries = Object.entries(q.nutrients || {});
+      requireValue(entries.length > 0 && entries.every(([id, w]) => nutrientIds.has(id) && Number.isInteger(w) && w >= 1 && w <= 3), "Starter " + q.id + ": every nutrient must exist and have a weight of 1–3");
+    }
+    requireValue(!/\byou (are|'re|’re) deficient|\byou lack/i.test(JSON.stringify(st)), "Starter: must not say the reader is deficient or lacks a nutrient");
+  }
+
+  const hi = S.i18n && S.i18n.hi;
+  if (hi) {
+    requireValue(text(hi.note) && hi.text && Object.entries(hi.text).every(([k, v]) => text(k) && text(v)), "Hindi: note and text pairs are required");
+    // Warn when wording on the fully translated pages has changed without its Hindi being updated.
+    if (sv && sv.sathi) {
+      const expected = [...(sv.sections || []).flatMap(s => [s.name, s.blurb]), sv.soon, sv.sathi.intro, sv.sathi.promise, sv.sathi.safety,
+        ...sv.sathi.week.flatMap(w => [w.name, w.when, w.about]), ...sv.sathi.belonging, ...sv.sathi.easy];
+      for (const english of expected) if (!Object.prototype.hasOwnProperty.call(hi.text, english)) warnings.push("Hindi translation missing for: " + english);
     }
   }
 }

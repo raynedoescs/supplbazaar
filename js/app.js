@@ -94,7 +94,7 @@
   // at random and never the same twice in a row), 6D list lines in turn, 7A hover lift (CSS).
   // All of it is decorative: content, focus and screen-reader text are in place immediately, and nothing
   // runs when the visitor's device asks for reduced motion.
-  var CARD_SELECTOR = ".category-card, .nutrient-card, .product-card, .shop-banner, .learn-link-card, .fact";
+  var CARD_SELECTOR = ".category-card, .nutrient-card, .product-card, .shop-banner, .learn-link-card, .fact, .svc-card, .plan";
   var LINE_GROUPS = ".learn-does, .learn-bullets, .food-rows, .learn-table tbody, .food-list, .product-highlights, .history-list, .summary-list";
   // How long each screen change keeps the new screen out of view (entrance animations wait this long).
   var TRANSITIONS = { push: 200, fade: 300, sheet: 220, wipe: 260 };
@@ -242,6 +242,7 @@
     window.scrollTo(0, 0);
     var focus = document.getElementById(focusId || "screen-title");
     if (focus) focus.focus({ preventScroll: true });
+    if (lang !== "en") translate(main);
     enhance(main);
   }
   function sourceLinks(n) {
@@ -286,7 +287,10 @@
       '<a class="button primary" href="#/shop">' + label("bag", "Shop all products") + '<span aria-hidden="true">→</span></a></section>' +
       '<section class="home-section" aria-labelledby="check-title"><p class="eyebrow">Free 2-minute check-ins</p><h2 id="check-title">Not sure? Check first.</h2>' +
       '<p class="intro-copy">Ten quick questions about one nutrient. A clearer next step, without a diagnosis.</p>' +
-      '<nav class="category-grid" aria-label="Check-in categories">' + categoryCards() + '</nav></section>' +
+      '<nav class="category-grid" aria-label="Check-in categories">' + categoryCards() + '</nav>' + starterCta() + '</section>' +
+      (S.services ? '<section class="home-section" aria-labelledby="wellness-title"><p class="eyebrow">Supl Wellness · launching soon</p><h2 id="wellness-title">More than supplements.</h2>' +
+      '<p class="intro-copy">Verified professionals, live yoga and a programme for people aged 60 and over.</p>' +
+      '<nav class="category-grid" aria-label="Wellness sections">' + wellnessCards() + '</nav></section>' : '') +
       disclaimerNote(), "Supplements, made clearer", "Supl home. Shop supplements or take a check-in.");
   }
 
@@ -295,14 +299,14 @@
     show('<section class="home-intro">' + heroArt() + '<p class="eyebrow">A little clarity starts here</p><h1 id="screen-title" tabindex="-1">Quick supplement<br>risk check.</h1>' +
       '<p class="intro-copy">10 quick questions. A clearer next step.<br>Start with a category.</p><div class="micro-row"><span>About 2 minutes</span><span>No sign-up needed</span><span>Private by default</span></div>' +
       (profile ? '<p class="small-note answering-as">Answering as <b>' + escape(profileLabel()) + '</b>. <a href="#/about-you">Change</a></p>' : '') + '</section>' +
-      '<nav class="category-grid" aria-label="Nutrient categories">' + categoryCards() + '</nav>' + disclaimerNote(), "Quick supplement risk check", "Choose a category");
+      starterCta() + '<nav class="category-grid" aria-label="Nutrient categories">' + categoryCards() + '</nav>' + disclaimerNote(), "Quick supplement risk check", "Choose a category");
   }
 
   function categoryScreen(c) {
     setTheme(c);
     var nutrients = S.nutrients.filter(function (n) { return n.category === c.id; });
     var list = nutrients.map(function (n, i) {
-      return '<a class="nutrient-card" href="#/q/' + escape(n.id) + '"><div class="card-top">' + iconBadge(n.icon) + '<span class="eyebrow">' + pad(i + 1) + ' / ' + S.config.questionsPerCheck + ' questions</span></div>' +
+      return '<a class="nutrient-card" href="#/q/' + escape(n.id) + '"><div class="card-top">' + iconBadge(n.icon) + '<span class="eyebrow">' + pad(i + 1) + ' · ' + S.config.questionsPerCheck + ' questions</span></div>' +
         '<div class="card-title-row"><h2>' + escape(n.name) + '</h2>' + arrow() + '</div><p>' + escape(n.summary) + '</p></a>';
     }).join("");
     show(backLink("#/check", "All categories") + '<section class="page-intro"><p class="eyebrow">Pick your check</p><h1 id="screen-title" tabindex="-1">' + escape(c.name) + '</h1><p>' + escape(c.blurb) + '</p></section>' +
@@ -388,7 +392,7 @@
       (n.guidanceNote ? '<p>' + escape(n.guidanceNote) + '</p>' : "") +
       '<div class="guidance-links"><a class="text-link" href="#/learn/' + escape(n.id) + '">' + icon("book") + 'Learn about ' + escape(n.name) + ' <span aria-hidden="true">→</span></a>' +
       '<a class="text-link" href="' + (picks.length ? "#/shop/for/" + escape(n.id) : "#/shop") + '">' + icon("bag") + (picks.length ? 'Browse ' + escape(n.name) + ' in the Supl shop' : 'Browse the Supl shop') + ' <span aria-hidden="true">→</span></a></div></section>' +
-      (hasAffiliate ? "" : caution(n)) + savePanelShell() +
+      (hasAffiliate ? "" : caution(n)) + nextSteps(n, result) + savePanelShell() +
       '<nav class="result-actions" aria-label="Next check"><button class="button primary" type="button" data-action="retake" data-nutrient="' + escape(n.id) + '">' + label("retake", "Retake this check") + '</button><a class="button secondary" href="#/c/' + escape(n.category) + '">' + label("grid", "Pick another nutrient") + '<span aria-hidden="true">→</span></a><a class="home-link" href="#/">' + icon("home") + 'Home</a></nav>' +
       '<p class="small-note">' + escape(copy.safety) + '</p><p class="result-disclaimer">' + escape(copy.disclaimer) + '</p></section>', n.name + " result", n.name + ": " + result.score + " out of " + maxScore + ". " + band.label + " questionnaire score.");
     fillSavePanel(n);
@@ -694,6 +698,7 @@
   }
   function handleForm(form) {
     if (form.dataset.form === "about-you") { handleAboutYou(form); return; }
+    if (form.dataset.form === "starter") { handleStarter(form); return; }
     var a = acct();
     if (!a) return;
     var kind = form.dataset.form;
@@ -873,7 +878,7 @@
     show(backLink("#/", "Home") + '<article class="about"><p class="eyebrow">Privacy policy · version ' + escape(backendCfg.consentVersion || "") + '</p><h1 id="screen-title" tabindex="-1">Your data,<br>your choice.</h1>' +
       '<p class="lead">You can shop and take every check-in without an account. Nothing you answer is stored unless you sign in and choose to save a check-in.</p>' +
       '<h2 class="heading-icon">' + icon("user") + 'Who is responsible.</h2><p>Supl is run by ' + escape(owner) + '. For any privacy question, request or grievance, contact ' + contact + '. We aim to respond within 30 days.</p>' +
-      '<h2 class="heading-icon">' + icon("check") + 'Without an account.</h2><p>Check-in answers and your “About you” choices (sex at birth, age group, and for women pregnancy and menopause) stay in this browser tab’s memory and are cleared when you refresh or close it. They are not sent anywhere. Your sort choices in the shop are not stored either.</p>' +
+      '<h2 class="heading-icon">' + icon("check") + 'Without an account.</h2><p>Check-in answers and your “About you” choices (sex at birth, age group, and for women pregnancy and menopause) stay in this browser tab’s memory and are cleared when you refresh or close it. They are not sent anywhere. Your sort choices in the shop are not stored either. If you turn on larger text or Hindi, that choice alone is remembered in this browser so it is still on next time; it never leaves your device.</p>' +
       '<h2 class="heading-icon">' + icon("lock") + 'With an account.</h2><p>We store your email address, how you sign in (email or Google), and the date you agreed to saving. If you sign in with Google, we receive your email address from Google; we do not receive your Google password or contacts.</p>' +
       '<p>When you choose <b>Save</b> on a result, we store that check-in’s ten answers, its score, its band, the date, and the parts of “About you” that shaped it: your sex at birth, your age group and (for women) whether you have been through menopause. We do not store whether you are pregnant or breastfeeding. Answers about symptoms are health-related information, so we only save them with your explicit consent, given in the save box. We use them only to show your history and summary to you. We do not sell your data, use it for advertising, or share it with shops or brands.</p>' +
       '<p>Your sign-in stays active on this device until you sign out (a session token is kept in this browser’s local storage for that purpose only). During Google sign-in, an unsaved result and your “About you” choices are kept in this tab for a moment so they can be restored, then removed.</p>' +
@@ -1063,7 +1068,7 @@
       '<h2 class="heading-icon">' + icon("chart") + 'How the score works.</h2><p>Quiz answers use a 1–' + S.scoring.maxAnswer + ' scale that always runs the same way: 1 means no concern and ' + S.scoring.maxAnswer + ' the most. Answers are combined using editorial weights: risk factors named by public-health sources (such as a plant-based diet, certain medicines or bowel conditions) count more than general symptoms like tiredness. The result shows which answers raised the score most. The result runs from 1 to ' + S.scoring.maxScore + ': ' + S.config.bands.map(function (b) { return escape(b.label) + ' ' + b.min + (b.min === b.max ? '' : '–' + b.max); }).join(', ') + '. These bands and weights have not been clinically validated. The score is not a percentage chance of low levels.</p>' +
       '<h2 class="heading-icon">' + icon("flask") + 'Testing needs context.</h2><p>A questionnaire cannot measure blood nutrient levels; a blood test is needed to measure them. ' + escape(copy.testContext) + '</p>' +
       '<h2 class="heading-icon">' + icon("capsule") + 'Before you supplement.</h2><p>If you are pregnant, breastfeeding, have a medical condition or take medication, speak to a doctor before supplementing. This version is not designed for children. Intake references are general adult information, never personalised dosing instructions.</p><p>' + escape(copy.safety) + '</p>' +
-      '<h2 class="heading-icon">' + icon("lock") + 'Your answers, your choice.</h2><p>Without an account, answers live only in this tab’s memory and are cleared when you refresh or close it. With an optional account, a check-in is stored only when you choose Save and agree to it, and you can delete it at any time. There are no cookies, analytics, ads trackers or external font requests.</p><p>On a hosted site, your host receives normal page requests and may keep access logs; quiz answers are never included. If you follow an Amazon or reference link, that website’s privacy policy applies. <a href="#/privacy">Read the privacy policy</a>.</p>' +
+      '<h2 class="heading-icon">' + icon("lock") + 'Your answers, your choice.</h2><p>Without an account, answers live only in this tab’s memory and are cleared when you refresh or close it. With an optional account, a check-in is stored only when you choose Save and agree to it, and you can delete it at any time. There are no cookies, analytics, ads trackers or external font requests. A larger-text or language choice is remembered on your device only.</p><p>On a hosted site, your host receives normal page requests and may keep access logs; quiz answers are never included. If you follow an Amazon or reference link, that website’s privacy policy applies. <a href="#/privacy">Read the privacy policy</a>.</p>' +
       '<h2 class="heading-icon">' + icon("tag") + 'About shopping links.</h2><p>' + escape(S.affiliate.disclosure) + '</p><p>Optional links appear from a score of ' + S.config.affiliateMinScore + '. They do not establish a need for supplements or endorse any product. Supl does not check product quality or availability. Amazon may track activity after you choose to visit it.</p>' +
       '<h2 class="heading-icon">' + icon("bag") + 'About the shop.</h2><p>The Supl shop lists products with links to where you can buy them. Supl does not sell, test or ship products itself, and prices and availability are set by the seller. Product listings are not medical advice, and a check-in score never means you need to buy anything.</p>' +
       '<h2 class="heading-icon">' + icon("book") + 'How our content is written.</h2><p>Every check-in, result and Learn guide is written by Supl in plain language from public-health sources: the US National Institutes of Health Office of Dietary Supplements fact sheets, World Health Organization guidance (sodium and fibre) and MedlinePlus. Numbers such as daily references and upper limits are copied from those sources, and an automatic check stops the site from publishing if a number on a result page and its Learn guide disagree. The sources do not endorse Supl.</p>' +
@@ -1084,6 +1089,15 @@
       return '<a class="chip" href="' + l[0] + '">' + icon(l[1]) + escape(l[2]) + '</a>';
     }).join("") + '</nav>';
   }
+  // Social pages from config.social; nothing is shown until at least one address is filled in.
+  function socialLinks() {
+    var names = { youtube: "YouTube", instagram: "Instagram", facebook: "Facebook" };
+    var links = Object.keys(names).map(function (key) {
+      var url = safeUrl((S.config.social || {})[key]);
+      return url ? '<a class="chip" href="' + escape(url) + '" target="_blank" rel="noopener noreferrer">' + icon("play") + names[key] + '<span class="sr-only"> (opens a new tab)</span></a>' : "";
+    }).join("");
+    return links ? '<h2 class="heading-icon">' + icon("play") + 'Follow Supl.</h2><nav class="chip-row" aria-label="Supl on social media">' + links + '</nav>' : "";
+  }
   function aboutUs() {
     setTheme(null);
     var o = S.config.owner || {};
@@ -1094,7 +1108,7 @@
       '<h2 class="heading-icon">' + icon("check") + 'What we do.</h2><p><b>Check-ins:</b> ten quick questions about one nutrient give a 1–10 score and a clear next step. Your answers stay on your device unless you choose to save them. <b>Learn:</b> plain-language guides to ' + S.nutrients.length + ' nutrients, from what each one does to the foods that provide it. <b>Shop:</b> products listed with links to where you can buy them.</p>' +
       '<h2 class="heading-icon">' + icon("stethoscope") + 'What we are not.</h2><p>Supl is not a medical service and does not diagnose anything. A check-in can help you decide what to ask a clinician; only a clinician and, where needed, a blood test can tell you about your own levels.</p>' +
       '<h2 class="heading-icon">' + icon("leaf") + 'Our promises.</h2><p>Food comes first. Scores are never changed to sell products. Sources are always shown. Your answers are yours. <a href="#/how-it-works">How Supl works and how our content is written</a>.</p>' +
-      trustLinks("#/about") + '</article>', "About Supl", "About Supl. Why Supl exists and who runs it.");
+      socialLinks() + trustLinks("#/about") + '</article>', "About Supl", "About Supl. Why Supl exists and who runs it.");
   }
   function contact() {
     setTheme(null);
@@ -1127,6 +1141,256 @@
       trustLinks("#/terms") + '</article>', "Terms of use", "Terms of use");
   }
 
+  // ---- Wellness (built 13 November 2026): Care, Yoga, Sathi 60+, Trainers, Membership ----
+  // Everything is read from data/services.js. A service with no people listed shows "launching soon".
+  var SV = S.services || { sections: [] };
+  function sectionById(id) { return (SV.sections || []).find(function (s) { return s.id === id; }); }
+  function wellnessCards() {
+    return (SV.sections || []).map(function (s, i) {
+      return '<a class="category-card" href="' + escape(s.route) + '" style="--card-accent:' + escape(s.accent) + ';--card-ink:' + escape(s.onAccent) + '">' +
+        '<div class="card-top">' + iconBadge(s.icon) + '<span class="card-count">' + pad(i + 1) + '</span></div>' +
+        '<div class="card-title-row"><h2>' + escape(s.name) + '</h2>' + arrow() + '</div><p>' + escape(s.blurb) + '</p></a>';
+    }).join("");
+  }
+  // An email link that registers interest. Only the subject line is pre-filled.
+  function interestButton(subject, text) {
+    var o = S.config.owner || {};
+    if (!o.email) return "";
+    return '<a class="button primary" href="mailto:' + escape(o.email) + '?subject=' + encodeURIComponent(subject) + '">' + label("mail", escape(text || "Tell me when this opens")) + '<span aria-hidden="true">→</span></a>';
+  }
+  function soonBox(subject) {
+    return '<aside class="soon-box"><p class="eyebrow eyebrow-icon">' + icon("info") + 'Launching soon</p><p>' + escape(SV.soon) + '</p>' + interestButton(subject) + '</aside>';
+  }
+  function verifyBox(text) {
+    return '<aside class="verify-box"><p class="eyebrow eyebrow-icon">' + icon("shield") + 'How we check</p><p>' + escape(text) + '</p></aside>';
+  }
+  function helplineBox(names) {
+    var list = (SV.helplines || []).filter(function (h) { return (names || []).indexOf(h.name) !== -1; });
+    if (!list.length) return "";
+    return '<aside class="helplines" aria-label="Helplines"><p class="eyebrow eyebrow-icon">' + icon("info") + 'Need help now?</p><ul>' + list.map(function (h) {
+      return '<li><a href="tel:' + escape(h.number) + '"><b>' + escape(h.number) + '</b></a><span>' + escape(h.name) + ' · ' + escape(h.note) + '</span></li>';
+    }).join("") + '</ul></aside>';
+  }
+  function tickList(items) { return '<ul class="tick-list">' + items.map(function (t) { return '<li>' + icon("tick") + '<span>' + escape(t) + '</span></li>'; }).join("") + '</ul>'; }
+  // A verified professional. `proof` is their registration or certificate text.
+  function personCard(p, proof) {
+    var book = safeUrl(p.bookUrl);
+    return '<li class="person-card"><h3>' + escape(p.name) + '</h3>' + (p.qualification ? '<p>' + escape(p.qualification) + '</p>' : "") +
+      '<p class="person-proof">' + icon("shield") + escape(proof) + '</p>' +
+      (p.specialities && p.specialities.length ? '<p class="small-note">' + escape(p.specialities.join(" · ")) + '</p>' : "") +
+      (p.languages && p.languages.length ? '<p class="small-note">Speaks ' + escape(p.languages.join(", ")) + '</p>' : "") +
+      (p.about ? '<p class="small-note">' + escape(p.about) + '</p>' : "") +
+      (book ? '<a class="button secondary" href="' + escape(book) + '" target="_blank" rel="noopener noreferrer">' + label("check", "Book" + (Number.isFinite(p.fee) ? " · ₹" + p.fee : "")) + '<span aria-hidden="true">↗</span><span class="sr-only"> (opens a new tab)</span></a>' : "") + '</li>';
+  }
+  function svcPage(section, back, inner, title, announce) {
+    setTheme(section || null);
+    show(backLink(back[0], back[1]) + '<article class="svc">' + inner + '</article>', title, announce || title);
+  }
+  function svcHero(iconName, eyebrow, title, lead) {
+    return '<header class="svc-hero"><span class="icon-badge">' + icon(iconName) + '</span><p class="eyebrow">' + escape(eyebrow) + '</p><h1 id="screen-title" tabindex="-1">' + escape(title) + '</h1><p class="lead">' + escape(lead) + '</p></header>';
+  }
+
+  function wellnessHub() {
+    setTheme(null);
+    show('<section class="home-intro"><p class="eyebrow">Supl Wellness</p><h1 id="screen-title" tabindex="-1">More than<br>supplements.</h1>' +
+      '<p class="intro-copy">Verified professionals, live yoga, a programme for people aged 60 and over, and one membership for all of it.</p>' +
+      '<div class="micro-row"><span>Verified people</span><span>Online first</span><span>Launching soon</span></div></section>' +
+      '<nav class="category-grid" aria-label="Wellness sections">' + wellnessCards() + '</nav>' +
+      '<aside class="home-note"><p>Wellness services are general support, not emergency or medical care. In an emergency, call 112.</p></aside>', "Wellness", "Supl Wellness. Choose a section.");
+  }
+
+  function careHub() {
+    var s = sectionById("care");
+    svcPage(s, ["#/wellness", "Wellness"], svcHero("stethoscope", "Supl Care", "Talk to someone qualified.", "Video consultations with professionals whose registration we check and show.") +
+      '<nav class="svc-list" aria-label="Care services">' + (SV.care || []).map(function (c) {
+        return '<a class="svc-card" href="#/care/' + escape(c.id) + '">' + iconBadge(c.icon) + '<span class="svc-card-text"><b>' + escape(c.name) + '</b><span>' + escape(c.tagline) + '</span></span><span class="learn-chevron" aria-hidden="true">›</span></a>';
+      }).join("") + '</nav>' + helplineBox(["Emergency", "Tele-MANAS"]) +
+      '<p class="small-note">Consultations are provided by independent registered professionals. Supl checks their registration but does not provide medical care itself.</p>', "Care", "Supl Care. Choose a service.");
+  }
+  function careScreen(c) {
+    var s = sectionById("care");
+    var people = c.providers || [];
+    svcPage(s, ["#/care", "Care"], svcHero(c.icon, "Supl Care", c.name + ".", c.tagline) +
+      '<p>' + escape(c.about) + '</p>' +
+      '<h2 class="heading-icon">' + icon("check") + 'What to expect.</h2>' + tickList(c.expect) + verifyBox(c.verify) +
+      '<h2 class="heading-icon">' + icon("user") + (people.length ? 'Book a session.' : 'Opening soon.') + '</h2>' +
+      (people.length ? '<ul class="person-list">' + people.map(function (p) { return personCard(p, p.registration + " · " + p.council); }).join("") + '</ul>' : soonBox("Supl Care: " + c.name)) +
+      '<aside class="caution" aria-label="Important"><p class="eyebrow eyebrow-icon">' + icon("info") + 'Please note</p><p>' + escape(c.note) + '</p></aside>' + helplineBox(c.helplines), c.name, c.name + ". " + c.tagline);
+  }
+
+  function yogaScreen() {
+    var s = sectionById("yoga"), y = SV.yoga;
+    var rows = y.classes.map(function (c) {
+      var join = safeUrl(c.joinUrl);
+      return '<li><div><b>' + escape(c.name) + '</b><span>' + escape(c.day) + ' · ' + escape(c.slot) + ' · ' + c.minutes + ' min</span><span>' + escape(c.level) + (c.teacher ? ' · ' + escape(c.teacher) : "") + '</span></div>' +
+        (join ? '<a class="chip" href="' + escape(join) + '" target="_blank" rel="noopener noreferrer">Join<span class="sr-only"> ' + escape(c.name) + ' (opens a new tab)</span></a>' : '<span class="soon-tag">Soon</span>') + '</li>';
+    }).join("");
+    var live = y.classes.some(function (c) { return safeUrl(c.joinUrl); });
+    svcPage(s, ["#/wellness", "Wellness"], svcHero("lotus", "Supl Yoga", "Yoga, live and gentle.", y.intro) +
+      '<h2 class="heading-icon">' + icon("chart") + (live ? 'Weekly timetable.' : 'Planned weekly timetable.') + '</h2><ul class="timetable">' + rows + '</ul>' +
+      '<h2 class="heading-icon">' + icon("star") + 'Weekly master workshops.</h2><p>One longer session each week on a single topic. Coming up:</p><ul class="learn-does workshop-list">' + y.workshops.map(function (w) { return '<li><b>' + escape(w.name) + '</b><span>' + escape(w.about) + '</span></li>'; }).join("") + '</ul>' +
+      verifyBox(y.verify) +
+      (y.teachers.length ? '<h2 class="heading-icon">' + icon("user") + 'Your teachers.</h2><ul class="person-list">' + y.teachers.map(function (t) { return personCard(t, t.certificate); }).join("") + '</ul>' : soonBox("Supl Yoga classes")) +
+      '<p class="small-note">' + escape(y.mode) + '</p>' +
+      '<aside class="caution" aria-label="Safety"><p class="eyebrow eyebrow-icon">' + icon("info") + 'Before you start</p><p>' + escape(y.safety) + '</p></aside>' +
+      '<a class="button secondary" href="#/membership">' + label("star", "See membership plans") + '<span aria-hidden="true">→</span></a>', "Yoga", "Supl Yoga. Live classes and weekly workshops.");
+  }
+
+  function sathiScreen() {
+    var s = sectionById("sathi"), d = SV.sathi;
+    svcPage(s, ["#/wellness", "Wellness"], svcHero("people", "Supl Sathi · 60 and over", "Good company, every week.", d.intro) +
+      '<blockquote class="founder-quote"><p>' + escape(d.promise) + '</p></blockquote>' +
+      '<h2 class="heading-icon">' + icon("chart") + 'Your week with Sathi.</h2><ul class="svc-week">' + d.week.map(function (w) {
+        return '<li>' + iconBadge(w.icon) + '<div><b>' + escape(w.name) + '</b><span class="when">' + escape(w.when) + '</span><span>' + escape(w.about) + '</span></div></li>';
+      }).join("") + '</ul>' +
+      '<h2 class="heading-icon">' + icon("people") + 'You belong here.</h2>' + tickList(d.belonging) +
+      '<h2 class="heading-icon">' + icon("textsize") + 'Made easy to use.</h2>' + tickList(d.easy) +
+      '<button class="button secondary" type="button" data-action="text-size">' + label("textsize", bigText ? "Use normal text size" : "Make the text larger") + '</button>' +
+      soonBox("Supl Sathi 60+") +
+      '<aside class="caution" aria-label="Safety"><p class="eyebrow eyebrow-icon">' + icon("info") + 'Please note</p><p>' + escape(d.safety) + '</p></aside>' + helplineBox(d.helplines) +
+      '<a class="button secondary" href="#/yoga">' + label("lotus", "See the yoga timetable") + '<span aria-hidden="true">→</span></a>', "Sathi 60+", "Supl Sathi, a weekly programme for people aged 60 and over.");
+  }
+
+  function trainersScreen() {
+    var s = sectionById("trainers"), t = SV.trainers;
+    svcPage(s, ["#/wellness", "Wellness"], svcHero("dumbbell", "Supl Trainers", "A coach in your corner.", t.intro) +
+      '<h2 class="heading-icon">' + icon("grid") + 'What you can work on.</h2>' + chipList(t.specialities) + verifyBox(t.verify) +
+      '<h2 class="heading-icon">' + icon("user") + (t.trainers.length ? 'Book a trial session.' : 'Opening soon.') + '</h2>' +
+      (t.trainers.length ? '<ul class="person-list">' + t.trainers.map(function (p) { return personCard(p, p.certificate); }).join("") + '</ul>' : soonBox("Supl Trainers")) +
+      '<aside class="caution" aria-label="Safety"><p class="eyebrow eyebrow-icon">' + icon("info") + 'Before you start</p><p>' + escape(t.safety) + '</p></aside>' +
+      '<a class="button secondary" href="#/shop">' + label("bag", "Browse fitness gear in the shop") + '<span aria-hidden="true">→</span></a>', "Trainers", "Supl Trainers. Online coaches whose certificates we check.");
+  }
+
+  function membershipScreen() {
+    var s = sectionById("membership"), m = SV.membership;
+    var plans = m.plans.map(function (p) {
+      var price = p.price === 0 ? "Free" : Number.isFinite(p.price) ? "₹" + p.price + " a month" : "Price announced at launch";
+      return '<li class="plan' + (p.highlight ? " highlight" : "") + '"><div class="plan-head"><h2>' + escape(p.name) + '</h2><span class="plan-for">' + escape(p.forWhom) + '</span></div><p class="plan-price">' + escape(price) + '</p>' + tickList(p.features) + '</li>';
+    }).join("");
+    svcPage(s, ["#/wellness", "Wellness"], svcHero("star", "Supl Membership", "One plan for all of it.", m.intro) +
+      '<ul class="plan-list">' + plans + '</ul><p class="small-note">' + escape(m.note) + '</p>' + interestButton("Supl Membership waitlist", "Join the waitlist") +
+      '<h2 class="heading-icon">' + icon("home") + 'In person.</h2><p>' + escape(m.physical) + '</p>' +
+      '<p class="small-note">Membership never changes your check-in scores, and consultations are always with independent registered professionals.</p>', "Membership", "Supl Membership plans.");
+  }
+
+  // ---- Where should I start? ----
+  var starterAnswers = Object.create(null);
+  var starterDone = false;
+  function starterScreen() {
+    setTheme(null);
+    var st = S.starter;
+    if (starterDone) { starterResult(); return; }
+    var groups = st.questions.map(function (q) {
+      var v = starterAnswers[q.id];
+      var options = q.answers === "yn" ? [["0", "No"], ["1", "Yes"]] : [["0", "No"], ["0.5", "Sometimes"], ["1", "Yes"]];
+      return '<fieldset class="choice-group"><legend>' + escape(q.text) + '</legend><div class="choice-row">' +
+        options.map(function (o) { return choice("s-" + q.id, o[0], o[1], v === Number(o[0])); }).join("") + '</div></fieldset>';
+    }).join("");
+    show(backLink("#/check", "Check-ins") + '<section class="account-screen starter"><p class="eyebrow">Where should I start?</p><h1 id="screen-title" tabindex="-1">Find your first check-in.</h1><p>' + escape(st.intro) + '</p>' +
+      '<form class="auth-form" data-form="starter" novalidate>' + groups +
+      '<p class="form-message" role="alert"></p><button class="button primary" type="submit">' + label("compass", "Show my starting points") + '<span aria-hidden="true">→</span></button></form>' +
+      '<p class="small-note">Your answers stay in this tab and are not saved or sent anywhere.</p></section>', "Where should I start?", "Where should I start? Answer " + st.questions.length + " quick questions.");
+  }
+  function handleStarter(form) {
+    var missing = null;
+    S.starter.questions.forEach(function (q) {
+      var el = form.querySelector('input[name="s-' + q.id + '"]:checked');
+      if (el) starterAnswers[q.id] = Number(el.value); else if (!missing) missing = q;
+    });
+    if (missing) {
+      setMessage(form, "Please answer every question. One is still blank: “" + missing.topic + "”.", "error");
+      var first = form.querySelector('input[name="s-' + missing.id + '"]');
+      if (first) { first.focus(); first.closest("fieldset").scrollIntoView({ block: "center" }); }
+      return;
+    }
+    starterDone = true;
+    starterResult();
+  }
+  function starterResult() {
+    setTheme(null);
+    var picks = S.pathways.suggest(S.starter, S.nutrients, starterAnswers);
+    var cards = picks.map(function (p, i) {
+      var n = nutrientById(p.nutrientId), c = categoryById(n.category);
+      return '<a class="nutrient-card" href="#/q/' + escape(n.id) + '" style="--accent:' + escape(c.accent) + ';--on-accent:' + escape(c.onAccent) + '"><div class="card-top">' + iconBadge(n.icon) + '<span class="card-count">' + pad(i + 1) + ' · ' + S.config.questionsPerCheck + ' questions</span></div>' +
+        '<div class="card-title-row"><h2>' + escape(n.name) + '</h2>' + arrow() + '</div><p>Because of: ' + escape(p.reasons.slice(0, 3).join(" · ")) + '</p></a>';
+    }).join("");
+    show(backLink("#/check", "Check-ins") + '<section class="starter-result"><div class="page-intro"><p class="eyebrow">Where should I start?</p><h1 id="screen-title" tabindex="-1">' + (picks.length ? "Start with these." : "Nothing stands out.") + '</h1>' +
+      '<p>' + escape(picks.length ? S.starter.resultNote : S.starter.nothing) + '</p></div>' +
+      (picks.length ? '<nav class="nutrient-list" aria-label="Suggested check-ins">' + cards + '</nav>' : "") +
+      '<nav class="result-actions" aria-label="Next"><a class="button secondary" href="#/check">' + label("grid", "See all check-ins") + '<span aria-hidden="true">→</span></a>' +
+      '<button class="button secondary" type="button" data-action="starter-edit">' + label("retake", "Change my answers") + '</button></nav>' +
+      '<p class="small-note">' + escape(copy.safety) + '</p><p class="result-disclaimer">' + escape(copy.disclaimer) + '</p></section>', "Your starting points", picks.length ? "Suggested check-ins: " + picks.map(function (p) { return nutrientById(p.nutrientId).name; }).join(", ") + "." : "Nothing stands out.");
+  }
+  function starterCta() {
+    return S.starter ? '<a class="svc-card starter-cta" href="#/start">' + iconBadge("compass") + '<span class="svc-card-text"><b>Not sure which one?</b><span>Answer ' + S.starter.questions.length + ' quick questions and we’ll suggest where to start.</span></span><span class="learn-chevron" aria-hidden="true">›</span></a>' : "";
+  }
+
+  // ---- Next steps on a result (the routing table in data/services.js) ----
+  function nextSteps(n, result) {
+    if (!SV.routing || !S.pathways) return "";
+    var senior = !!profile && profile.ageIndex >= S.config.ageGroups.findIndex(function (g) { return g.min >= 60; });
+    var ids = S.pathways.route(SV.routing, n, result.band, S.summaryRules.testFirst, senior);
+    if (!ids.length) return "";
+    var items = ids.map(function (id) {
+      var step = SV.routing.steps[id];
+      var lab = id === "lab" && SV.lab && safeUrl(SV.lab.bookUrl);
+      var inner = iconBadge(step.icon) + '<span class="svc-card-text"><b>' + escape(step.title) + '</b><span>' + escape(step.text) + '</span></span>';
+      if (lab) return '<a class="svc-card" href="' + escape(lab) + '" target="_blank" rel="noopener noreferrer">' + inner + '<span class="learn-chevron" aria-hidden="true">↗</span><span class="sr-only"> Book with ' + escape(SV.lab.partner) + ' (opens a new tab)</span></a>';
+      return step.route ? '<a class="svc-card" href="' + escape(step.route) + '">' + inner + '<span class="learn-chevron" aria-hidden="true">›</span></a>' : '<div class="svc-card">' + inner + '</div>';
+    }).join("");
+    return '<section class="next-steps" aria-labelledby="next-title"><p class="eyebrow">Your next steps</p><h2 id="next-title">Who can help.</h2><div class="svc-list">' + items + '</div></section>';
+  }
+
+  // ---- Larger text and language (remembered on this device only) ----
+  function pref(key, value) {
+    try {
+      if (value === undefined) return window.localStorage.getItem(key);
+      if (value === null) window.localStorage.removeItem(key); else window.localStorage.setItem(key, value);
+    } catch (_) { /* private windows: the choice simply lasts for this visit */ }
+    return value;
+  }
+  var bigText = pref("supl-text") === "large";
+  var lang = pref("supl-lang") === "hi" && S.i18n && S.i18n.hi ? "hi" : "en";
+  function applyTextSize() {
+    document.documentElement.classList.toggle("big-text", bigText);
+    document.querySelectorAll('.footer-tools [data-action="text-size"]').forEach(function (b) {
+      b.setAttribute("aria-pressed", String(bigText));
+    });
+  }
+  // Replaces known English text with Hindi, one text node at a time, and can put the English back.
+  var originals = new WeakMap();
+  function translate(rootEl) {
+    var dict = S.i18n && S.i18n.hi ? S.i18n.hi.text : null;
+    if (!dict || !rootEl) return;
+    var walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
+    var nodes = [], node;
+    while ((node = walker.nextNode())) nodes.push(node);
+    nodes.forEach(function (t) {
+      if (!originals.has(t)) originals.set(t, t.nodeValue);
+      var english = originals.get(t);
+      var key = english.trim();
+      var parent = t.parentElement;
+      if (lang === "hi" && key && Object.prototype.hasOwnProperty.call(dict, key)) {
+        t.nodeValue = english.replace(key, dict[key]);
+        if (parent && !parent.hasAttribute("lang")) { parent.setAttribute("lang", "hi"); parent.dataset.langSet = "1"; }
+      } else if (t.nodeValue !== english) {
+        t.nodeValue = english;
+        if (parent && parent.dataset.langSet) { parent.removeAttribute("lang"); delete parent.dataset.langSet; }
+      }
+    });
+  }
+  function applyLanguage() {
+    document.querySelectorAll(".site-header, .site-footer").forEach(translate);
+    var button = document.querySelector('.footer-tools [data-action="language"]');
+    if (button) {
+      button.hidden = !(S.i18n && S.i18n.hi);
+      button.querySelector(".tool-text").textContent = lang === "hi" ? "English" : "हिन्दी";
+      button.setAttribute("lang", lang === "hi" ? "en" : "hi");
+    }
+    var note = document.getElementById("language-note");
+    if (note) { note.hidden = lang !== "hi"; if (S.i18n && S.i18n.hi) note.textContent = S.i18n.hi.note; }
+  }
+
   function render() {
     // Cancelling pending advance prevents a delayed click from changing another route.
     window.clearTimeout(advanceTimer);
@@ -1143,7 +1407,7 @@
     lastPath = path;
     var rootStyle = document.documentElement.style;
     oldTheme = { "--accent": rootStyle.getPropertyValue("--accent"), "--tint": rootStyle.getPropertyValue("--tint"), "--on-accent": rootStyle.getPropertyValue("--on-accent") };
-    var section = parts[0] === "shop" || parts[0] === "p" ? "shop" : parts[0] === "learn" ? "learn" : ["check", "c", "q", "r", "about-you"].indexOf(parts[0]) !== -1 ? "check" : parts[0] === "account" ? "account" : "";
+    var section = parts[0] === "shop" || parts[0] === "p" ? "shop" : parts[0] === "learn" ? "learn" : ["check", "c", "q", "r", "about-you", "start"].indexOf(parts[0]) !== -1 ? "check" : parts[0] === "account" ? "account" : ["wellness", "care", "yoga", "sathi", "trainers", "membership"].indexOf(parts[0]) !== -1 ? "wellness" : "";
     document.querySelectorAll("[data-nav]").forEach(function (link) {
       if (link.dataset.nav === section) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
     });
@@ -1156,6 +1420,19 @@
     if (parts.length === 1 && parts[0] === "contact") { contact(); return; }
     if (parts.length === 1 && parts[0] === "terms") { terms(); return; }
     if (parts.length === 1 && parts[0] === "privacy") { privacy(); return; }
+    if (S.services) {
+      if (parts.length === 1 && parts[0] === "wellness") { wellnessHub(); return; }
+      if (parts.length === 1 && parts[0] === "care") { careHub(); return; }
+      if (parts.length === 2 && parts[0] === "care") {
+        var service = (S.services.care || []).find(function (c) { return c.id === parts[1]; });
+        if (service) { careScreen(service); return; }
+      }
+      if (parts.length === 1 && parts[0] === "yoga") { yogaScreen(); return; }
+      if (parts.length === 1 && parts[0] === "sathi") { sathiScreen(); return; }
+      if (parts.length === 1 && parts[0] === "trainers") { trainersScreen(); return; }
+      if (parts.length === 1 && parts[0] === "membership") { membershipScreen(); return; }
+    }
+    if (S.starter && parts.length === 1 && parts[0] === "start") { starterScreen(); return; }
     if (parts[0] === "learn") {
       if (parts.length === 1) { learnList(); return; }
       var ln = parts.length === 2 && nutrientById(parts[1]);
@@ -1234,6 +1511,22 @@
       return;
     }
     if (action && action.dataset.action === "save-checkin") { saveCheckin(action); return; }
+    if (action && action.dataset.action === "starter-edit") { starterDone = false; starterScreen(); return; }
+    if (action && action.dataset.action === "text-size") {
+      bigText = !bigText;
+      pref("supl-text", bigText ? "large" : null);
+      applyTextSize();
+      announcer.textContent = bigText ? "Larger text is on." : "Normal text size.";
+      if (action.closest("main")) { var y = window.scrollY; render(); window.scrollTo(0, y); }
+      return;
+    }
+    if (action && action.dataset.action === "language") {
+      lang = lang === "hi" ? "en" : "hi";
+      pref("supl-lang", lang === "hi" ? "hi" : null);
+      applyLanguage();
+      var top = window.scrollY; pendingTransition = false; lastPath = null; render(); window.scrollTo(0, top);
+      return;
+    }
     if (action && action.dataset.action === "google") {
       var a = acct();
       if (!a) return;
@@ -1291,6 +1584,8 @@
   document.querySelectorAll("[data-icon]").forEach(function (el) { el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon)); });
   window.addEventListener("popstate", queueRoute);
   window.addEventListener("hashchange", queueRoute);
+  applyTextSize();
+  applyLanguage();
   updateAccountNav();
   if (acct()) acct().onChange(updateAccountNav);
   if (!handleAuthRedirect()) render();

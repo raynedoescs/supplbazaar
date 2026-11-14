@@ -183,6 +183,33 @@ Decisions:
 - **Not legal advice:** the Terms of use are a plain-language draft. Have a lawyer review them, together with the privacy policy, before accounts or paid services launch.
 - **Publishing:** `.github/workflows/static.yml` now copies only `index.html`, `css/`, `js/`, `data/` and `images/` into `_site` and publishes that folder. Tests, `tests/mock.html`, `backend/`, `README.md`, `CLAUDE.md` and `MEDICAL-REVIEW.md` stay in the repository but are no longer served on the website.
 
+## Wellness, search pages and the starter check (13–14 November 2026)
+
+The owner asked for everything in the 1–2 month plan to be built. What exists now:
+
+**Search pages (published).** `tools/build-pages.js` writes one plain HTML page per Learn guide (`learn/<id>/index.html`), a library index, `sitemap.xml` and `robots.txt`, because search engines treat every `#/` address as one page. They reuse `css/styles.css`, carry no scripts and link back into the app. `index.html` has link-preview tags and `images/og.png` is the share picture. **After changing nutrient or Learn data, run `node tools/build-pages.js`**; `tests/pages.test.js` fails if the pages are out of date. The site address lives in `config.siteUrl` (change it if you get a domain, then rebuild).
+
+**Wellness (built, NOT published yet).** A fourth menu item, Wellness (`#/wellness`), with:
+
+| Page | Route | What it is |
+| --- | --- | --- |
+| Care | `#/care`, `#/care/doctor`, `#/care/mind`, `#/care/ayush` | Doctor, counselling and AYUSH/homeopathy consultations |
+| Yoga | `#/yoga` | Planned weekly timetable, weekly master workshops, teachers |
+| Sathi 60+ | `#/sathi` | The programme for people aged 60 and over |
+| Trainers | `#/trainers` | Directory of online trainers |
+| Membership | `#/membership` | Free, Wellness, Complete and Family plans |
+
+Everything comes from `data/services.js`. **Nothing is live until you add real people**: with empty `providers` / `teachers` / `trainers` lists each page says "launching soon" and shows an email button (it opens the visitor's email app with only the subject filled in; nothing is sent by the site). A class shows a Join button only when it has a `joinUrl`; a plan shows a price only when `price` is a number. The validator refuses a professional without a registration or certificate number, any non-https booking link, and any "cure", "guarantee" or "miracle" wording. Helplines (112, Tele-MANAS 14416, Elderline 14567) are shown on the relevant pages and the validator requires them.
+
+- **AYUSH is kept separate on purpose.** Its page says it is optional, not a substitute for medical treatment, and that Supl's check-ins are based on conventional nutrition science.
+- **Next steps on results.** `services.routing` is a small table: band × nutrient class (test-first, no-test, high, standard) → steps. Test-first nutrients at 5/10 or more show "Get a blood test" then "Talk to a doctor"; other nutrients show the doctor step when the callout is the prominent one; people aged 60+ (from About you) also see Sathi. Low results are never routed to a service (validated). The block sits after "Food comes first" and before the save panel, so the agreed result order is unchanged. `services.lab` turns the blood-test line into a booking button once a lab partner is added.
+- **Where should I start? (`#/start`).** Fourteen yes/sometimes/no questions in `data/starter.js` suggest up to three check-ins. It gives no score. Each question points at nutrients whose own check-in asks about the same risk factor, with the same weight (a test enforces that no starter weight exceeds the check-in's own). Answers stay in memory.
+- **Larger text.** A footer button (and one on the Sathi page) scales the whole page by 1.2×. **Hindi (beta).** A footer button switches the menu, footer, Wellness hub and Sathi page to Hindi from `data/i18n-hi.js`. Check-ins, results and Learn stay in English until a fluent reviewer checks a medical translation; a note under the button says so. Both choices are remembered in the browser's local storage only (the privacy page says so). This replaces the earlier "no multiple languages" scope line.
+- **Shop.** New groups: Home fitness, Recovery, Yoga gear (empty until products are added; no medical claims on massagers or heating pads). **Social links**: fill `config.social` to show YouTube/Instagram/Facebook on the About page.
+- **Iron no longer has an Amazon link.** It is a test-first nutrient, and the How it works page promises shopping links never appear for those.
+- **Not built, because they need real-world accounts or people:** payments (Razorpay needs a registered business), live video, booking calendars, the membership sign-up itself, a lab partner, and translations beyond the Hindi menu. The pages are ready to receive them.
+- **Why Wellness is not published:** the owner is preparing a patent filing, and publishing new features first can prevent a patent. The work is committed locally only. Publish it with a normal push when the owner says so.
+
 ## How to add a nutrient
 
 1. Copy one complete nutrient object inside a loaded `data/*.js` file's `S.nutrients.push(...)` list. Keep commas between objects.
@@ -223,6 +250,8 @@ node tests/validate-data.js
 node tests/validate-data.test.js
 node tests/summary.test.js
 node tests/account.test.js
+node tests/pathways.test.js
+node tests/pages.test.js
 ```
 
 `account.test.js` checks the account client's requests against a fake server. It is not a test against a live Supabase project.
