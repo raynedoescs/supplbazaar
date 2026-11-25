@@ -237,12 +237,12 @@
     currentEnter = transition ? TRANSITIONS[transition] : 0;
     main.style.setProperty("--enter", currentEnter + "ms");
     if (transition) startTransition(transition);
-    document.title = title + " · Supl";
-    announcer.textContent = announcement || title;
+    document.title = tr(title) + " · Supl";
+    announcer.textContent = tr(announcement || title);
     window.scrollTo(0, 0);
     var focus = document.getElementById(focusId || "screen-title");
     if (focus) focus.focus({ preventScroll: true });
-    if (lang !== "en") translate(main);
+    if (hindi()) translate(main);
     enhance(main);
   }
   function sourceLinks(n) {
@@ -381,11 +381,11 @@
         (picks.length ? '<a class="button secondary" href="#/shop/for/' + escape(n.id) + '">' + label(n.icon || "bag", "See " + escape(n.name) + " in the Supl shop") + '<span aria-hidden="true">→</span></a>' : "") +
         '</div>' + (links.length ? '<p class="disclosure">' + escape(S.affiliate.disclosure) + '</p>' : "") + '</section>';
     }
-    show('<section class="result-screen"><p class="eyebrow">Your check-in, complete</p><h1 id="screen-title" tabindex="-1">' + escape(n.name) + '</h1>' +
+    show('<section class="result-screen"><div class="result-summary"><p class="eyebrow">Your check-in, complete</p><h1 id="screen-title" tabindex="-1">' + escape(n.name) + '</h1>' +
       '<div class="score-row"><p class="score"><span class="sr-only">Score ' + result.score + ' out of ' + maxScore + '</span><span aria-hidden="true"><span class="score-num">' + result.score + '</span><span class="score-max">/' + maxScore + '</span></span></p><span class="band-label">' + escape(band.label) + '</span></div>' +
       '<div class="score-meter" style="--score-steps:' + maxScore + '" role="meter" aria-label="Questionnaire risk score" aria-valuemin="1" aria-valuemax="' + maxScore + '" aria-valuenow="' + result.score + '" aria-valuetext="' + result.score + ' out of ' + maxScore + ', ' + escape(band.label) + '">' + meter + '</div>' +
       '<div class="meter-labels"><span>1 · Lower</span><span>Higher · ' + maxScore + '</span></div><p class="interpretation">' + escape(copy.interpretations[result.score]) + '</p>' + driversLine(scored) + callout + pregnancyNote() +
-      '<p class="score-context">' + escape(copy.limitation) + '</p>' + affiliate +
+      '<p class="score-context">' + escape(copy.limitation) + '</p></div><div class="result-detail">' + affiliate +
       '<section class="guidance" aria-labelledby="guidance-title"><p class="eyebrow">Start with understanding</p><h2 id="guidance-title">Food comes first.</h2><p>' + escape(n.summary) + '</p>' +
       '<h3 class="heading-icon">' + icon("chart") + 'Daily reference</h3>' + referenceHtml(n) +
       '<h3 class="heading-icon">' + icon("leaf") + escape(n.foodSourcesLabel || "Food sources") + '</h3><ul class="food-list">' + n.foodSources.map(function (food) { return '<li>' + escape(food) + '</li>'; }).join("") + '</ul>' +
@@ -394,7 +394,7 @@
       '<a class="text-link" href="' + (picks.length ? "#/shop/for/" + escape(n.id) : "#/shop") + '">' + icon("bag") + (picks.length ? 'Browse ' + escape(n.name) + ' in the Supl shop' : 'Browse the Supl shop') + ' <span aria-hidden="true">→</span></a></div></section>' +
       (hasAffiliate ? "" : caution(n)) + nextSteps(n, result) + savePanelShell() +
       '<nav class="result-actions" aria-label="Next check"><button class="button primary" type="button" data-action="retake" data-nutrient="' + escape(n.id) + '">' + label("retake", "Retake this check") + '</button><a class="button secondary" href="#/c/' + escape(n.category) + '">' + label("grid", "Pick another nutrient") + '<span aria-hidden="true">→</span></a><a class="home-link" href="#/">' + icon("home") + 'Home</a></nav>' +
-      '<p class="small-note">' + escape(copy.safety) + '</p><p class="result-disclaimer">' + escape(copy.disclaimer) + '</p></section>', n.name + " result", n.name + ": " + result.score + " out of " + maxScore + ". " + band.label + " questionnaire score.");
+      '<p class="small-note">' + escape(copy.safety) + '</p><p class="result-disclaimer">' + escape(copy.disclaimer) + '</p></div></section>', n.name + " result", n.name + ": " + result.score + " out of " + maxScore + ". " + band.label + " questionnaire score.");
     fillSavePanel(n);
     animateScore(result.score);
   }
@@ -526,7 +526,7 @@
     var box = container && container.querySelector(".form-message");
     if (!box) return;
     box.className = "form-message" + (kind ? " " + kind : "");
-    box.textContent = text || "";
+    box.textContent = tr(text || "");
   }
   function setBusy(container, on) {
     container.querySelectorAll("button, input").forEach(function (el) { el.disabled = on; });
@@ -644,7 +644,7 @@
     }).then(function (row) {
       sessions[n.id].savedId = (row && row.id) || true;
       fillSavePanel(n);
-      announcer.textContent = "Saved to your check-ins.";
+      announcer.textContent = tr("Saved to your check-ins.");
     }, function (error) {
       setBusy(box, false);
       setMessage(box, error.message, "error");
@@ -839,8 +839,8 @@
       return;
     }
     button.disabled = true;
-    if (action === "delete-checkin") a.deleteCheckin(button.dataset.id).then(function () { announcer.textContent = "Check-in deleted."; render(); }, fail);
-    if (action === "withdraw") a.withdrawConsent().then(function () { announcer.textContent = "Saving turned off and check-ins deleted."; render(); }, fail);
+    if (action === "delete-checkin") a.deleteCheckin(button.dataset.id).then(function () { announcer.textContent = tr("Check-in deleted."); render(); }, fail);
+    if (action === "withdraw") a.withdrawConsent().then(function () { announcer.textContent = tr("Saving turned off and check-ins deleted."); render(); }, fail);
     if (action === "delete-account") a.deleteAccount().then(function () {
       Object.keys(sessions).forEach(function (id) { delete sessions[id].savedId; });
       updateAccountNav();
@@ -1357,29 +1357,43 @@
       b.setAttribute("aria-pressed", String(bigText));
     });
   }
-  // Replaces known English text with Hindi, one text node at a time, and can put the English back.
+  // ---- Language ----
+  // Content is swapped at the data level (js/i18n.js); interface text from this file is translated after each
+  // screen is drawn. `english` is a copy of everything a language file may change, taken before any change.
+  var LANG_PATHS = ["config.copy", "config.scales", "config.ageGroups", "config.bands", "categories", "nutrients", "learn", "services", "starter", "shop.categories", "products"];
+  var english = S.i18nTools ? S.i18nTools.snapshot(S, LANG_PATHS) : null;
+  function hindi() { return lang === "hi" && S.i18n && S.i18n.hi ? S.i18n.hi : null; }
+  function tr(value) { var h = hindi(); return h && S.i18nTools ? S.i18nTools.translateText(h, value) : value; }
+  function setContentLanguage() {
+    if (!english) return;
+    S.i18nTools.applyData(S, english);
+    if (hindi() && hindi().data) S.i18nTools.applyData(S, hindi().data);
+    document.documentElement.lang = lang === "hi" ? "hi" : "en";
+  }
+  // Text in the static header and footer is remembered so it can be put back when switching to English.
   var originals = new WeakMap();
   function translate(rootEl) {
-    var dict = S.i18n && S.i18n.hi ? S.i18n.hi.text : null;
-    if (!dict || !rootEl) return;
+    if (!rootEl || !S.i18nTools) return;
     var walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
     var nodes = [], node;
     while ((node = walker.nextNode())) nodes.push(node);
     nodes.forEach(function (t) {
       if (!originals.has(t)) originals.set(t, t.nodeValue);
-      var english = originals.get(t);
-      var key = english.trim();
-      var parent = t.parentElement;
-      if (lang === "hi" && key && Object.prototype.hasOwnProperty.call(dict, key)) {
-        t.nodeValue = english.replace(key, dict[key]);
-        if (parent && !parent.hasAttribute("lang")) { parent.setAttribute("lang", "hi"); parent.dataset.langSet = "1"; }
-      } else if (t.nodeValue !== english) {
-        t.nodeValue = english;
-        if (parent && parent.dataset.langSet) { parent.removeAttribute("lang"); delete parent.dataset.langSet; }
-      }
+      var source = originals.get(t);
+      var next = tr(source);
+      if (t.nodeValue !== next) t.nodeValue = next;
+    });
+    rootEl.querySelectorAll("[aria-label], [placeholder], [title]").forEach(function (el) {
+      ["aria-label", "placeholder", "title"].forEach(function (name) {
+        if (!el.hasAttribute(name)) return;
+        var key = "data-en-" + name;
+        if (!el.hasAttribute(key)) el.setAttribute(key, el.getAttribute(name));
+        el.setAttribute(name, tr(el.getAttribute(key)));
+      });
     });
   }
   function applyLanguage() {
+    setContentLanguage();
     document.querySelectorAll(".site-header, .site-footer").forEach(translate);
     var button = document.querySelector('.footer-tools [data-action="language"]');
     if (button) {
@@ -1516,7 +1530,7 @@
       bigText = !bigText;
       pref("supl-text", bigText ? "large" : null);
       applyTextSize();
-      announcer.textContent = bigText ? "Larger text is on." : "Normal text size.";
+      announcer.textContent = tr(bigText ? "Larger text is on." : "Normal text size.");
       if (action.closest("main")) { var y = window.scrollY; render(); window.scrollTo(0, y); }
       return;
     }
@@ -1570,7 +1584,7 @@
     shopSort = event.target.value;
     document.getElementById("product-grid").innerHTML = productCards(sortProducts(shopList));
     enhance(document.getElementById("product-grid"));
-    announcer.textContent = "Sorted by " + event.target.selectedOptions[0].text + ".";
+    announcer.textContent = tr("Sorted by " + event.target.selectedOptions[0].text + ".");
   });
 
   // A same-document browser traversal can emit both events; coalesce them.

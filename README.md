@@ -210,6 +210,21 @@ Everything comes from `data/services.js`. **Nothing is live until you add real p
 - **Not built, because they need real-world accounts or people:** payments (Razorpay needs a registered business), live video, booking calendars, the membership sign-up itself, a lab partner, and translations beyond the Hindi menu. The pages are ready to receive them.
 - **Why Wellness is not published:** the owner is preparing a patent filing, and publishing new features first can prevent a patent. The work is committed locally only. Publish it with a normal push when the owner says so.
 
+## Laptop and desktop layout (25 November 2026)
+
+The owner asked for a separate design for laptops and desktops, keeping the phone design for phones. All of it is in `css/styles.css` under "Larger screens", so phone widths below 720 px are untouched (verified: 480 px column, 2 products per row, phone Learn layout).
+
+- **720 px and up (tablets):** a 900 px column, 2 cards per row, 3 products per row, 4 key facts across on guides; reading pages, check-ins and Wellness pages stay at a 720 px line length.
+- **1024 px and up (laptops and desktops):** a 1,200 px page (1,320 px from 1,440 px).
+  - Home, check-in hub and Wellness hub: headline on the left, the five category circles as a large cluster on the right.
+  - Categories, nutrients and Wellness cards: 3 across. Products: 4 across.
+  - **Result:** two columns. The score, meter, interpretation and doctor callout on the left (pinned while scrolling when the window is at least 860 px tall); shopping, "Food comes first", next steps and actions on the right, in the same order as on phones.
+  - **Learn guide:** headline and key facts across the top, a contents list pinned on the left, sections on the right. The search pages in `learn/` get the same layout.
+  - **Product page:** picture pinned on the left, details on the right.
+  - **Check-ins, About, Terms, Privacy, Contact, account and Wellness pages:** a centred 720–760 px reading column.
+- The only markup change is that the result is split into `.result-summary` and `.result-detail`; on phones these are plain blocks.
+- Larger text (1.2×) is capped so it never makes the page wider than the window.
+
 ## How to add a nutrient
 
 1. Copy one complete nutrient object inside a loaded `data/*.js` file's `S.nutrients.push(...)` list. Keep commas between objects.

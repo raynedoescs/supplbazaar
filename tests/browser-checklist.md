@@ -1,5 +1,23 @@
 # Browser QA
 
+## Laptop and desktop layout — 25 November 2026
+
+- **Overflow sweep:** 15 routes (home, check-in hub, category, quiz, Learn list and guide, shop, product, About, Terms, Wellness, Yoga, Sathi, Membership, starter) at 820, 1024, 1366 and 1920 px wide. Nothing was wider than the window, measured after the screen-change animations finish.
+- **Screenshots at 1366 px:**
+  - Home: two-column hero and 4 products across.
+  - Check-in hub: categories 3 across.
+  - Quiz: 760 px column with large tiles.
+  - Result: score panel left, "Explore your options" then "Food comes first" right.
+  - Learn guide: pinned contents list.
+  - Shop: 4 across. Product: picture left.
+  - About: 760 px column. Membership: plans 2 across.
+  - The static search page `learn/vitamin-c/` matches the app.
+- **Result panel:** at 860 px tall the score panel measured 757 px. The panel is only pinned when the window is at least 860 px tall, so it is never cut off.
+- **Phone (375 px):** column 480 px, products 2 across, guide in the phone layout, no overflow.
+- **Hindi beta and larger text at 1366 px:** Hindi switches both ways, and larger text keeps the page within the window.
+- No console errors.
+- **Not tested:** real laptops in Safari or Firefox, and window widths between the tested points (the CSS has no fixed widths that would break there).
+
 ## Wellness, starter check, larger text, Hindi and search pages — 13–14 November 2026
 
 - **Search pages:** `learn/iron/index.html` and `learn/index.html` render like the app, with no scripts, console errors or horizontal overflow at 375 px. `tests/pages.test.js` checks all 20 pages for one title, one h1, a description, a canonical address and working local links.
