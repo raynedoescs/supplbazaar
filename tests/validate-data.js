@@ -306,7 +306,10 @@ function validateShop(S, { requireValue, text }) {
     productIds.add(p.id);
     requireValue(text(p.name), label + ": missing name");
     requireValue(categoryIds.has(p.category), label + ": unknown shop category " + p.category);
-    requireValue(Number.isFinite(p.price) && p.price > 0, label + ": price must be a positive number");
+    // Amazon-linked products never show a price (Amazon's Associates rules), so their price is optional.
+    let amazon = false;
+    try { amazon = /(^|\.)amazon\.in$|^amzn\.to$/.test(new URL(p.buyUrl).hostname); } catch (_) { amazon = false; }
+    requireValue(amazon ? p.price === undefined || (Number.isFinite(p.price) && p.price > 0) : Number.isFinite(p.price) && p.price > 0, label + ": price must be a positive number");
     requireValue(p.mrp === undefined || (Number.isFinite(p.mrp) && p.mrp >= p.price), label + ": mrp must be a number at least the price");
     for (const key of ["size", "badge", "description", "buyLabel", "imageAlt"]) requireValue(p[key] === undefined || text(p[key]), label + ": " + key + " must be text");
     requireValue(p.highlights === undefined || (Array.isArray(p.highlights) && p.highlights.every(text)), label + ": highlights must be a list of text");

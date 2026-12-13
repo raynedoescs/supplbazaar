@@ -24,7 +24,10 @@
   };
 
   // Product fields:
-  //   id, name, category (a shop category id above), price (₹, number), buyUrl (https link)
+  //   id, name, category (a shop category id above), buyUrl (https link)
+  //   price (₹, number): required for sellers other than Amazon. Amazon-linked products show
+  //   "See price on Amazon" instead, because Amazon's Associates rules forbid copying their prices.
+  //   You may leave price out of Amazon products.
   //   Optional: mrp (₹, higher than price, shown struck through), size ("60 tablets"),
   //   badge ("New", "Bestseller"), image, description, highlights ["...", "..."],
   //   nutrients ["vitamin-d"] (links the product to a check-in and shows its caution),

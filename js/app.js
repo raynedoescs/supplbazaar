@@ -415,7 +415,11 @@
     var c = shopCategoryById(p.category);
     return [p.icon, linked && linked.icon, c && c.icon, "bottle"].find(function (name) { return name && S.icons && S.icons[name]; });
   }
+  // Amazon's Associates rules forbid showing Amazon prices that don't come from Amazon's own live product feed,
+  // so Amazon-linked products send people to Amazon for the price (owner-approved launch fix, 14 December 2026).
+  function showsPrice(p) { return !isAmazon(p.buyUrl) && Number.isFinite(p.price); }
   function priceTag(p) {
+    if (!showsPrice(p)) return '<p class="price price-elsewhere">' + (isAmazon(p.buyUrl) ? "See price on Amazon" : "See price at the seller") + '</p>';
     var off = Number.isFinite(p.mrp) && p.mrp > p.price ? Math.round(100 * (p.mrp - p.price) / p.mrp) : 0;
     return '<p class="price"><span class="sr-only">Price </span>' + money(p.price) +
       (off ? ' <s><span class="sr-only">was </span>' + money(p.mrp) + '</s> <span class="saving">' + off + '% off</span>' : "") + '</p>';
@@ -429,8 +433,11 @@
   }
   function sortProducts(list) {
     var sorted = list.slice();
-    if (shopSort === "price-low") sorted.sort(function (a, b) { return a.price - b.price; });
-    if (shopSort === "price-high") sorted.sort(function (a, b) { return b.price - a.price; });
+    // Price sorting uses only prices that are shown; products without one keep their place at the end.
+    var price = function (p) { return showsPrice(p) ? p.price : null; };
+    var byPrice = function (dir) { return function (a, b) { var x = price(a), y = price(b); return x === null ? (y === null ? 0 : 1) : y === null ? -1 : dir * (x - y); }; };
+    if (shopSort === "price-low") sorted.sort(byPrice(1));
+    if (shopSort === "price-high") sorted.sort(byPrice(-1));
     if (shopSort === "newest") sorted.sort(function (a, b) { return String(b.added || "").localeCompare(String(a.added || "")); });
     return sorted;
   }
@@ -458,7 +465,10 @@
       ? '<p>Products listed for ' + escape(filter.nutrient.name) + '. Your check-in score does not mean you need to buy anything.</p>' + caution(filter.nutrient) +
         '<a class="text-link" href="#/q/' + escape(filter.nutrient.id) + '">' + icon("check") + 'Take the ' + escape(filter.nutrient.name) + ' check-in <span aria-hidden="true">↗</span></a>'
       : '<p>Vitamins, minerals and everyday essentials. Not sure where to start? <a href="#/check">Take a 2-minute check-in</a>.</p>';
-    var options = [["featured", "Featured"], ["price-low", "Price: low to high"], ["price-high", "Price: high to low"], ["newest", "Newest"]].map(function (o) {
+    // Price sorting is offered only when at least two listed products show a price.
+    var priced = list.filter(showsPrice).length >= 2;
+    if (!priced && /^price/.test(shopSort)) shopSort = "featured";
+    var options = [["featured", "Featured"], ["price-low", "Price: low to high"], ["price-high", "Price: high to low"], ["newest", "Newest"]].filter(function (o) { return priced || !/^price/.test(o[0]); }).map(function (o) {
       return '<option value="' + o[0] + '"' + (o[0] === shopSort ? " selected" : "") + '>' + o[1] + '</option>';
     }).join("");
     show((filter && filter.nutrient ? backLink("#/shop", "All products") : "") +
@@ -492,7 +502,7 @@
         return '<a class="button secondary" href="#/q/' + escape(n.id) + '">' + label(n.icon || "check", "Take the " + escape(n.name) + " check-in") + '<span aria-hidden="true">→</span></a>';
       }).join("") + '</div>' : "") +
       '<p class="small-note">Prices and availability are set by the seller and may change. Supl does not test products.</p>' + shopNote(false) + '</article>',
-      p.name, p.name + ". " + money(p.price) + ".");
+      p.name, p.name + (showsPrice(p) ? ". " + money(p.price) + "." : "."));
   }
 
   // ---- Accounts ----
