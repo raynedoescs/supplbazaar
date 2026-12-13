@@ -51,6 +51,7 @@ function build() {
     <header class="site-header">
       <a class="wordmark" href="${up}index.html" aria-label="Supl home">Supl<span aria-hidden="true">.</span></a>
       <nav class="site-nav" aria-label="Main">
+        <a href="${up}index.html#/wellness">${icon("lotus")}Wellness</a>
         <a href="${up}index.html#/shop">${icon("bag")}Shop</a>
         <a href="${up}index.html#/check">${icon("check")}Check-in</a>
         <a href="${up}learn/index.html" aria-current="page">${icon("book")}Learn</a>

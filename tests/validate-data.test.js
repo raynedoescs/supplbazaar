@@ -57,9 +57,12 @@ for (const [name, mutate, pattern] of [
   assert.ok(validate(changed).errors.some(e => pattern.test(e)), name);
   console.log("PASS validator rejects " + name);
 }
-// Test-first nutrients (such as vitamin A) deliberately have no affiliate entry, so count relative to the real data.
-const noEntry = s => validate(s).warnings.filter(w => w.includes("no affiliate entry")).length;
-const missing = clone(); delete missing.affiliate.links[missing.nutrients[0].id];
-assert.equal(validate(missing).errors.length, 0);
-assert.equal(noEntry(missing), noEntry(clone()) + 1);
-console.log("PASS missing affiliate entry only warns");
+// Partner links (direct brand deals) are optional: none at all only warns; any https brand link is accepted.
+assert.equal(validate(clone()).errors.length, 0);
+const partner = clone(); partner.affiliate.links["vitamin-d"] = [{ label: "Shop vitamin D from a partner", url: "https://brand.example/vitamin-d" }];
+assert.equal(validate(partner).errors.length, 0);
+const insecure = clone(); insecure.affiliate.links["vitamin-d"] = [{ label: "Shop", url: "http://brand.example/vitamin-d" }];
+assert.ok(validate(insecure).errors.some(e => /https/.test(e)));
+const testFirst = clone(); testFirst.affiliate.links["iron"] = [{ label: "Shop iron", url: "https://brand.example/iron" }];
+assert.ok(validate(testFirst).errors.some(e => /test-first/.test(e)));
+console.log("PASS partner links: optional, https only, never for test-first nutrients");

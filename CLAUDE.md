@@ -22,7 +22,8 @@ The owner prefers autonomous work, sensible decisions, brief plain-language upda
 1. **Initial questionnaire answers run from 1 to 5.**
 2. **There are still exactly 10 questions per nutrient.**
 3. **The final check-in score runs from 1 to 10, with ten meter segments.**
-4. **Eligible Amazon affiliate links appear ABOVE the entire “Start with understanding / Food comes first.” section.**
+4. **Eligible affiliate/partner links appear ABOVE the entire “Start with understanding / Food comes first.” section.**
+5. **Home order is Wellness → Shop → Check-in → Learn, and the menu matches (14 December 2026). No Amazon Associates: the owner will deal with brands directly; `data/affiliate-links.js` is empty and the disclosure is brand-neutral.** See README "Home order and no Amazon affiliates".
 
 The user's exact scale correction was: “the final check in should be from 1-10 / the initial diagnosis test should be from 1-5.”
 

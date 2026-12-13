@@ -43,42 +43,42 @@
       description: "Example listing. Replace it with a real product, its label details and your link.",
       highlights: ["Check the label for the amount per tablet", "Store away from heat and children"],
       nutrients: ["vitamin-d"], added: "2026-10-21",
-      buyUrl: "https://www.amazon.in/s?k=vitamin+d3&tag=YOUR-TAG-21"
+      buyUrl: "https://www.amazon.in/s?k=vitamin+d3"
     },
     {
       id: "example-vitamin-b12", sample: true, name: "Vitamin B12 tablets", category: "vitamins",
       size: "60 tablets", price: 349, badge: "Example",
       description: "Example listing. Replace it with a real product, its label details and your link.",
       nutrients: ["vitamin-b12"], added: "2026-10-21",
-      buyUrl: "https://www.amazon.in/s?k=vitamin+b12&tag=YOUR-TAG-21"
+      buyUrl: "https://www.amazon.in/s?k=vitamin+b12"
     },
     {
       id: "example-magnesium", sample: true, name: "Magnesium tablets", category: "minerals",
       size: "60 tablets", price: 549, mrp: 599, badge: "Example",
       description: "Example listing. Replace it with a real product, its label details and your link.",
       nutrients: ["magnesium"], added: "2026-10-21",
-      buyUrl: "https://www.amazon.in/s?k=magnesium&tag=YOUR-TAG-21"
+      buyUrl: "https://www.amazon.in/s?k=magnesium"
     },
     {
       id: "example-calcium", sample: true, name: "Calcium tablets", category: "minerals",
       size: "60 tablets", price: 299, badge: "Example",
       description: "Example listing. Replace it with a real product, its label details and your link.",
       nutrients: ["calcium"], added: "2026-10-20",
-      buyUrl: "https://www.amazon.in/s?k=calcium&tag=YOUR-TAG-21"
+      buyUrl: "https://www.amazon.in/s?k=calcium"
     },
     {
       id: "example-electrolyte-mix", sample: true, name: "Electrolyte drink mix", icon: "drop", category: "electrolytes",
       size: "20 sachets", price: 299, mrp: 349, badge: "Example",
       description: "Example listing. Drink mixes vary in sodium and potassium; replace with a real product and its label details.",
       nutrients: ["potassium", "sodium"], added: "2026-10-20",
-      buyUrl: "https://www.amazon.in/s?k=electrolyte+drink+mix&tag=YOUR-TAG-21"
+      buyUrl: "https://www.amazon.in/s?k=electrolyte+drink+mix"
     },
     {
       id: "example-multivitamin", sample: true, name: "Daily multivitamin", category: "everyday",
       size: "30 tablets", price: 499, badge: "Example",
       description: "Example listing. Replace it with a real product, its label details and your link.",
       added: "2026-10-19",
-      buyUrl: "https://www.amazon.in/s?k=multivitamin&tag=YOUR-TAG-21"
+      buyUrl: "https://www.amazon.in/s?k=multivitamin"
     }
   ];
 

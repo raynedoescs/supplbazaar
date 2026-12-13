@@ -314,3 +314,12 @@ The validator exits nonzero for bad data, including question counts, unknown cat
 3. Accounts are built (see Accounts); next would be a live Supabase project, custom email (SMTP), and a legal review of the privacy policy.
 4. A real owner admin panel with server-enforced authorization and audited publishing.
 5. Optional translations and additional features after the core checks are validated. No admin panel, analytics, payments, cart, PWA or multilingual features are included.
+
+## Home order and no Amazon affiliates (14 December 2026)
+
+The owner asked: "make the home page start with wellness, then shop, then check in, then learn", and said they do not want Amazon Associates: they will approach supplement companies directly later.
+
+- **Home (`#/`)** now runs Wellness (hero circles link to the five Wellness sections, title "Wellness, made clearer.") → Our best sellers → check-in categories and "Where should I start?" → six popular Learn guides plus "See all 19 guides". The main menu follows the same order: Wellness · Shop · Check-in · Learn. If `data/services.js` were removed, Home falls back to the shop-first hero.
+- **No affiliate programme.** `data/affiliate-links.js` has no links; the disclosure is now brand-neutral ("When Supl links to a partner brand, Supl may earn from sales made through that link.") and appears only beside partner links and on How it works / Terms. The Amazon Associates line is gone everywhere, and the example products no longer carry the `YOUR-TAG-21` tag.
+- **Adding a brand deal later:** add 1–3 `{ label, url }` links under a nutrient id in `data/affiliate-links.js` (any https URL; the validator refuses links for the six test-first nutrients), or add the brand's products to `data/products.js` with their own `buyUrl`. Results still show the shop's own matching products from 5/10.
+- Products that link to Amazon still say "See price on Amazon" (no Amazon prices are copied).

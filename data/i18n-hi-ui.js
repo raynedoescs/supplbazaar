@@ -1,6 +1,6 @@
 // Hindi (beta): interface wording written directly in js/app.js (headings, buttons, labels, page text).
 // `text`: exact English on screen → Hindi. `patterns`: wording that wraps a name or number, matched whole.
-// Left in English on purpose: the Amazon Associates disclosure (Amazon's required wording), source names
+// Left in English on purpose: source names
 // such as "NIH ODS · Iron", the brand name Supl and email addresses.
 (function (S) {
   "use strict";
@@ -197,6 +197,14 @@
     "Supl Membership plans.": "Supl सदस्यता प्लान।",
     "A little about you. Choose your sex at birth and age group.": "आपके बारे में थोड़ा। अपना जन्म के समय लिंग और आयु वर्ग चुनें।",
     "Saved to your check-ins.": "आपकी जाँचों में सेव हो गया।", "Check-in deleted.": "जाँच मिटा दी गई।",
+    "Your wellness, in one place": "आपकी सेहत, एक ही जगह", "Wellness,": "सेहत,",
+    "Verified professionals, live yoga, a programme for people aged 60 and over, supplements and free 2-minute check-ins, all in one place.": "जाँचे-परखे विशेषज्ञ, लाइव योग, 60 वर्ष और उससे अधिक उम्र के लोगों के लिए कार्यक्रम, सप्लीमेंट और 2 मिनट की मुफ़्त जाँचें, सब एक ही जगह।",
+    "Verified professionals": "जाँचे-परखे विशेषज्ञ", "Care, yoga and company.": "देखभाल, योग और साथ।",
+    "Talk to verified professionals, join live yoga, and find good company in Sathi 60+.": "जाँचे-परखे विशेषज्ञों से बात करें, लाइव योग में जुड़ें, और साथी 60+ में अच्छा साथ पाएँ।",
+    "Know your nutrients.": "अपने पोषक तत्वों को जानें।", "Popular guides": "लोकप्रिय गाइड", "Wellness, made clearer": "सेहत, अब और साफ़",
+    "Supl home. Wellness, shop, check-ins and guides.": "Supl होम। सेहत, दुकान, जाँचें और गाइड।",
+    "When Supl links to a partner brand, Supl may earn from sales made through that link.": "जब Supl किसी पार्टनर ब्रांड का लिंक देता है, तो उस लिंक से हुई बिक्री से Supl कमा सकता है।",
+    "Optional links to partner brands may appear on a result from a score of 5, never for nutrients where testing should come first. They do not establish a need for supplements or endorse any product. Supl does not check product quality or availability, and the seller’s own privacy policy applies once you visit them.": "पार्टनर ब्रांड के वैकल्पिक लिंक 5 के स्कोर से नतीजे पर दिख सकते हैं, लेकिन उन पोषक तत्वों के लिए कभी नहीं जिनमें पहले जाँच होनी चाहिए। इनसे सप्लीमेंट की ज़रूरत साबित नहीं होती और न ही किसी उत्पाद का समर्थन होता है। Supl उत्पाद की गुणवत्ता या उपलब्धता नहीं जाँचता, और विक्रेता की साइट पर जाने के बाद उनकी अपनी निजता नीति लागू होती है।",
     "Accounts.": "खाते।", "Accounts aren’t switched on yet. You can still shop and take every check-in without one.": "खाते अभी चालू नहीं हैं। आप फिर भी बिना खाते के ख़रीदारी कर सकते हैं और हर जाँच कर सकते हैं।", "Take a check-in": "जाँच करें"
   };
   Object.keys(t).forEach(function (k) { hi.text[k] = t[k]; });
@@ -207,6 +215,8 @@
     ["^(\\d+) · (\\d+) checks?$", "$1 · $2 जाँचें"],
     ["^(\\d+) · (\\d+) questions$", "$1 · $2 सवाल"],
     ["^(\\d+) products?$", "$1 उत्पाद"],
+    ["^Plain-language guides to (\\d+) nutrients: what each one does, how much you need and the best foods\\.$", "$1 पोषक तत्वों की आसान भाषा की गाइड: हर एक क्या करता है, कितना चाहिए और सबसे अच्छे भोजन।"],
+    ["^See all (\\d+) guides$", "सभी $1 गाइड देखें"],
     ["^(Men|Women|Everyone) · (\\d+–\\d+) years$", "$1 · $2 वर्ष"],
     ["^(Men|Women|Everyone) · (.+)$", "$1 · $2"],
     ["^Take the (.+) check-in$", "$1 की जाँच करें"],
@@ -243,8 +253,8 @@
     ["^Where should I start\\? Answer (\\d+) quick questions\\.$", "कहाँ से शुरू करूँ? $1 छोटे सवालों के जवाब दें।"],
     ["^Question (\\d+) of (\\d+)\\. (.+)$", "सवाल $1 / $2। $3"],
     ["^Please answer every question\\. One is still blank: “(.+)”\\.$", "कृपया हर सवाल का जवाब दें। एक अभी ख़ाली है: “$1”।"],
-    ["^Supl lists products and links to other websites, such as Amazon, where you can buy them\\. (.+) As an Amazon Associate I earn from qualifying purchases\\.$",
-      "Supl उत्पाद दिखाता है और Amazon जैसी दूसरी वेबसाइटों के लिंक देता है जहाँ से आप इन्हें ख़रीद सकते हैं। Supl ख़ुद उत्पाद न बेचता है, न जाँचता है, न रखता है, न भेजता है। क़ीमत, स्टॉक, डिलीवरी, वापसी और रिफ़ंड विक्रेता की ज़िम्मेदारी है, और उस वेबसाइट की अपनी शर्तें लागू होती हैं। उत्पाद की जानकारी विक्रेता या निर्माता देते हैं; हमेशा लेबल पढ़ें। As an Amazon Associate I earn from qualifying purchases."],
+    ["^Supl lists products and links to other websites, such as Amazon, where you can buy them\\. (.+) When Supl links to a partner brand, Supl may earn from sales made through that link\\.$",
+      "Supl उत्पाद दिखाता है और Amazon जैसी दूसरी वेबसाइटों के लिंक देता है जहाँ से आप इन्हें ख़रीद सकते हैं। Supl ख़ुद उत्पाद न बेचता है, न जाँचता है, न रखता है, न भेजता है। क़ीमत, स्टॉक, डिलीवरी, वापसी और रिफ़ंड विक्रेता की ज़िम्मेदारी है, और उस वेबसाइट की अपनी शर्तें लागू होती हैं। उत्पाद की जानकारी विक्रेता या निर्माता देते हैं; हमेशा लेबल पढ़ें। जब Supl किसी पार्टनर ब्रांड का लिंक देता है, तो उस लिंक से हुई बिक्री से Supl कमा सकता है।"],
     ["^We store your email address, (.+)$", "हम आपका ईमेल पता, आप कैसे साइन इन करते हैं (ईमेल या Google), और सेव करने के लिए आपकी सहमति की तारीख़ रखते हैं। अगर आप Google से साइन इन करते हैं, तो हमें Google से आपका ईमेल पता मिलता है; हमें आपका Google पासवर्ड या संपर्क नहीं मिलते।"],
     ["^on a result, we store that check-in’s ten answers, (.+)$", "दबाने पर हम उस जाँच के दस जवाब, स्कोर, श्रेणी, तारीख़ और “आपके बारे में” के वे हिस्से सेव करते हैं जिनसे नतीजा बना: जन्म के समय लिंग, आयु वर्ग और (महिलाओं के लिए) मेनोपॉज़ हुआ है या नहीं। हम यह सेव नहीं करते कि आप गर्भवती हैं या स्तनपान करा रही हैं। लक्षणों के जवाब स्वास्थ्य से जुड़ी जानकारी हैं, इसलिए हम इन्हें सिर्फ़ आपकी साफ़ सहमति से सेव करते हैं, जो सेव बॉक्स में दी जाती है। हम इनका इस्तेमाल सिर्फ़ आपको आपका इतिहास और सारांश दिखाने के लिए करते हैं। हम आपका डेटा न बेचते हैं, न विज्ञापन के लिए इस्तेमाल करते हैं, न दुकानों या ब्रांडों के साथ साझा करते हैं।"],
     ["^Your sign-in stays active on this device until you sign out (.+)$", "आपका साइन-इन इस डिवाइस पर तब तक चालू रहता है जब तक आप साइन आउट न करें (इसके लिए इस ब्राउज़र के लोकल स्टोरेज में एक सत्र टोकन रखा जाता है)। Google साइन-इन के दौरान, बिना सेव किया नतीजा और आपके “आपके बारे में” वाले विकल्प कुछ पल के लिए इस टैब में रखे जाते हैं ताकि उन्हें वापस लाया जा सके, फिर हटा दिए जाते हैं।"],

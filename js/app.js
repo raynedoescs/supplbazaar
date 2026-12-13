@@ -261,13 +261,29 @@
         '<div class="card-title-row"><h2>' + escape(c.name) + '</h2>' + arrow() + '</div><p>' + escape(c.blurb) + '</p></a>';
     }).join("");
   }
-  function heroArt() {
-    // Each circle is a shortcut to its category's check-ins (owner request, 24 October 2026).
+  function heroArt(wellness) {
+    // Each circle is a shortcut: to a category's check-ins (owner request, 24 October 2026), or on the home page
+    // to a Wellness section (home leads with Wellness since 14 December 2026).
+    if (wellness && S.services && (S.services.sections || []).length) {
+      return '<nav class="hero-art" aria-label="Wellness sections">' + S.services.sections.map(function (s, i) {
+        return '<a class="hero-dot" href="' + escape(s.route) + '" style="--card-accent:' + escape(s.accent) + ';--i:' + i + '">' +
+          '<span class="hero-disc">' + icon(s.icon) + '</span><span class="hero-name">' + escape(s.name) + '</span></a>';
+      }).join("") + '</nav>';
+    }
     return '<nav class="hero-art" aria-label="Jump to a category">' + S.categories.slice().sort(function (a, b) { return a.order - b.order; }).map(function (c, i) {
       var count = S.nutrients.filter(function (n) { return n.category === c.id; }).length;
       return '<a class="hero-dot" href="#/c/' + escape(c.id) + '" style="--card-accent:' + escape(c.accent) + ';--i:' + i + '">' +
         '<span class="hero-disc">' + icon(c.icon || "capsule") + '</span><span class="hero-name">' + escape(c.name) + '<span class="sr-only">: ' + count + ' check-ins</span></span></a>';
     }).join("") + '</nav>';
+  }
+  // A few Learn guides for the home page.
+  var HOME_GUIDES = ["vitamin-d", "vitamin-b12", "iron", "calcium", "magnesium", "omega-3"];
+  function homeGuides() {
+    return HOME_GUIDES.map(nutrientById).filter(function (n) { return n && S.learn && S.learn[n.id]; }).map(function (n) {
+      var c = categoryById(n.category);
+      return '<a class="learn-link-card" href="#/learn/' + escape(n.id) + '" style="--card-accent:' + escape(c.accent) + '">' + iconBadge(n.icon) +
+        '<span class="learn-link-text"><b>' + escape(n.name) + '</b><span>' + escape(S.learn[n.id].tagline) + '</span></span><span class="learn-chevron" aria-hidden="true">›</span></a>';
+    }).join("");
   }
   function disclaimerNote() {
     return '<aside class="home-note"><p>Check-ins are for awareness, not a diagnosis. A questionnaire can’t measure your nutrient levels.</p><a class="text-link" href="#/how-it-works">' + icon("info") + 'How it works / disclaimer <span aria-hidden="true">↗</span></a></aside>';
@@ -280,19 +296,30 @@
     var live = products().filter(function (p) { return safeUrl(p.buyUrl); });
     var ticked = live.filter(function (p) { return p.bestSeller === true; });
     var featured = (ticked.length ? ticked : live).slice(0, 4);
-    show('<section class="home-intro">' + heroArt() + '<p class="eyebrow">Your supplement store</p><h1 id="screen-title" tabindex="-1">Supplements,<br>made clearer.</h1>' +
-      '<p class="intro-copy">Vitamins, minerals and everyday essentials in one place, plus free 2-minute check-ins to help you decide what to ask about.</p>' +
-      '<div class="micro-row"><span>Free check-ins</span><span>Optional account</span><span>Private by default</span></div></section>' +
-      '<section class="home-section" aria-labelledby="featured-title"><div class="section-head"><h2 id="featured-title">Our best sellers.</h2></div>' +
+    // Order (owner request, 14 December 2026): Wellness, then Shop, then Check-in, then Learn.
+    var wellness = !!S.services;
+    show('<section class="home-intro">' + heroArt(wellness) +
+      (wellness
+        ? '<p class="eyebrow">Your wellness, in one place</p><h1 id="screen-title" tabindex="-1">Wellness,<br>made clearer.</h1>' +
+          '<p class="intro-copy">Verified professionals, live yoga, a programme for people aged 60 and over, supplements and free 2-minute check-ins, all in one place.</p>' +
+          '<div class="micro-row"><span>Free check-ins</span><span>Verified professionals</span><span>Private by default</span></div>'
+        : '<p class="eyebrow">Your supplement store</p><h1 id="screen-title" tabindex="-1">Supplements,<br>made clearer.</h1>' +
+          '<p class="intro-copy">Vitamins, minerals and everyday essentials in one place, plus free 2-minute check-ins to help you decide what to ask about.</p>' +
+          '<div class="micro-row"><span>Free check-ins</span><span>Optional account</span><span>Private by default</span></div>') + '</section>' +
+      (wellness ? '<section class="home-section" aria-labelledby="wellness-title"><p class="eyebrow">Supl Wellness · launching soon</p><h2 id="wellness-title">Care, yoga and company.</h2>' +
+      '<p class="intro-copy">Talk to verified professionals, join live yoga, and find good company in Sathi 60+.</p>' +
+      '<nav class="category-grid" aria-label="Wellness sections">' + wellnessCards() + '</nav></section>' : '') +
+      '<section class="home-section" aria-labelledby="featured-title"><p class="eyebrow">The Supl shop</p><div class="section-head"><h2 id="featured-title">Our best sellers.</h2></div>' +
       '<div class="product-grid">' + productCards(featured) + '</div>' +
       '<a class="button primary" href="#/shop">' + label("bag", "Shop all products") + '<span aria-hidden="true">→</span></a></section>' +
       '<section class="home-section" aria-labelledby="check-title"><p class="eyebrow">Free 2-minute check-ins</p><h2 id="check-title">Not sure? Check first.</h2>' +
       '<p class="intro-copy">Ten quick questions about one nutrient. A clearer next step, without a diagnosis.</p>' +
       '<nav class="category-grid" aria-label="Check-in categories">' + categoryCards() + '</nav>' + starterCta() + '</section>' +
-      (S.services ? '<section class="home-section" aria-labelledby="wellness-title"><p class="eyebrow">Supl Wellness · launching soon</p><h2 id="wellness-title">More than supplements.</h2>' +
-      '<p class="intro-copy">Verified professionals, live yoga and a programme for people aged 60 and over.</p>' +
-      '<nav class="category-grid" aria-label="Wellness sections">' + wellnessCards() + '</nav></section>' : '') +
-      disclaimerNote(), "Supplements, made clearer", "Supl home. Shop supplements or take a check-in.");
+      '<section class="home-section" aria-labelledby="learn-title"><p class="eyebrow">Learn</p><h2 id="learn-title">Know your nutrients.</h2>' +
+      '<p class="intro-copy">Plain-language guides to ' + S.nutrients.length + ' nutrients: what each one does, how much you need and the best foods.</p>' +
+      '<nav class="learn home-learn" aria-label="Popular guides">' + homeGuides() + '</nav>' +
+      '<a class="button secondary" href="#/learn">' + label("book", "See all " + S.nutrients.length + " guides") + '<span aria-hidden="true">→</span></a></section>' +
+      disclaimerNote(), wellness ? "Wellness, made clearer" : "Supplements, made clearer", wellness ? "Supl home. Wellness, shop, check-ins and guides." : "Supl home. Shop supplements or take a check-in.");
   }
 
   function checkHub() {
@@ -443,7 +470,7 @@
     return sorted;
   }
   function shopNote(withDisclosure) {
-    var amazon = withDisclosure && products().some(function (p) { return isAmazon(p.buyUrl); });
+    var amazon = false; // No affiliate programme since 14 December 2026; partner disclosures go with partner links.
     return '<aside class="shop-note"><p>Supplements are not a substitute for a varied diet. If you are pregnant, breastfeeding, have a medical condition or take medication, speak to a clinician first. Check labels and never exceed the stated amount.</p>' +
       (amazon ? '<p>' + escape(S.affiliate.disclosure) + '</p>' : "") + '</aside>';
   }
@@ -498,7 +525,7 @@
       cautionHtml +
       (url ? '<a class="button affiliate-button" href="' + escape(url) + '" target="_blank" rel="' + (amazon ? "sponsored " : "") + 'noopener noreferrer">' +
         label("bag", escape(p.buyLabel || (amazon ? "Buy on Amazon" : "Buy now"))) + '<span aria-hidden="true">↗</span><span class="sr-only"> (opens a new tab)</span></a>' : "") +
-      (url && amazon ? '<p class="disclosure">' + escape(S.affiliate.disclosure) + '</p>' : "") +
+
       (linked.length ? '<div class="product-checks"><p class="eyebrow">Not sure you need it?</p>' + linked.map(function (n) {
         return '<a class="button secondary" href="#/q/' + escape(n.id) + '">' + label(n.icon || "check", "Take the " + escape(n.name) + " check-in") + '<span aria-hidden="true">→</span></a>';
       }).join("") + '</div>' : "") +
@@ -1081,7 +1108,7 @@
       '<h2 class="heading-icon">' + icon("flask") + 'Testing needs context.</h2><p>A questionnaire cannot measure blood nutrient levels; a blood test is needed to measure them. ' + escape(copy.testContext) + '</p>' +
       '<h2 class="heading-icon">' + icon("capsule") + 'Before you supplement.</h2><p>If you are pregnant, breastfeeding, have a medical condition or take medication, speak to a doctor before supplementing. This version is not designed for children. Intake references are general adult information, never personalised dosing instructions.</p><p>' + escape(copy.safety) + '</p>' +
       '<h2 class="heading-icon">' + icon("lock") + 'Your answers, your choice.</h2><p>Without an account, answers live only in this tab’s memory and are cleared when you refresh or close it. With an optional account, a check-in is stored only when you choose Save and agree to it, and you can delete it at any time. There are no cookies, analytics, ads trackers or external font requests. A larger-text or language choice is remembered on your device only.</p><p>On a hosted site, your host receives normal page requests and may keep access logs; quiz answers are never included. If you follow an Amazon or reference link, that website’s privacy policy applies. <a href="#/privacy">Read the privacy policy</a>.</p>' +
-      '<h2 class="heading-icon">' + icon("tag") + 'About shopping links.</h2><p>' + escape(S.affiliate.disclosure) + '</p><p>Optional links appear from a score of ' + S.config.affiliateMinScore + '. They do not establish a need for supplements or endorse any product. Supl does not check product quality or availability. Amazon may track activity after you choose to visit it.</p>' +
+      '<h2 class="heading-icon">' + icon("tag") + 'About shopping links.</h2><p>' + escape(S.affiliate.disclosure) + '</p><p>Optional links to partner brands may appear on a result from a score of ' + S.config.affiliateMinScore + ', never for nutrients where testing should come first. They do not establish a need for supplements or endorse any product. Supl does not check product quality or availability, and the seller’s own privacy policy applies once you visit them.</p>' +
       '<h2 class="heading-icon">' + icon("bag") + 'About the shop.</h2><p>The Supl shop lists products with links to where you can buy them. Supl does not sell, test or ship products itself, and prices and availability are set by the seller. Product listings are not medical advice, and a check-in score never means you need to buy anything.</p>' +
       '<h2 class="heading-icon">' + icon("book") + 'How our content is written.</h2><p>Every check-in, result and Learn guide is written by Supl in plain language from public-health sources: the US National Institutes of Health Office of Dietary Supplements fact sheets, World Health Organization guidance (sodium and fibre) and MedlinePlus. Numbers such as daily references and upper limits are copied from those sources, and an automatic check stops the site from publishing if a number on a result page and its Learn guide disagree. The sources do not endorse Supl.</p>' +
       '<p><b>Review status:</b> the content has not yet been independently reviewed by a clinician, and the reference values are US/WHO figures that have not yet been compared with India’s ICMR-NIN guidance. Both reviews are planned before Supl promotes its check-ins widely.</p>' +

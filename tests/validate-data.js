@@ -81,17 +81,20 @@ function validate(S) {
       requireValue(q.audience === undefined || ["female", "other"].includes(q.audience), q.id + ": audience must be female or other");
     }
     const links = S.affiliate && S.affiliate.links[n.id];
-    if (!links || !links.length) warnings.push(n.id + ": no affiliate entry (allowed)");
+    const anyLinks = S.affiliate && Object.keys(S.affiliate.links || {}).length > 0;
+    if (anyLinks && (!links || !links.length)) warnings.push(n.id + ": no affiliate entry (allowed)");
   }
+  if (S.affiliate && !Object.keys(S.affiliate.links || {}).length) warnings.push("no partner links yet: results show no shopping section (allowed)");
   requireValue(S.affiliate && text(S.affiliate.disclosure), "Affiliate disclosure required");
   for (const [id, links] of Object.entries(S.affiliate ? S.affiliate.links : {})) {
     requireValue(S.nutrients.some(n => n.id === id), "Affiliate references unknown nutrient " + id);
+    requireValue(!((S.summaryRules && S.summaryRules.testFirst) || []).includes(id), id + ": test-first nutrients must not have shopping links");
     requireValue(Array.isArray(links) && links.length >= 1 && links.length <= 3, id + ": expected 1–3 affiliate links");
     for (const link of Array.isArray(links) ? links : []) {
       requireValue(text(link.label), id + ": affiliate label required");
       try {
         const url = new URL(link.url);
-        requireValue(url.protocol === "https:" && (url.hostname === "www.amazon.in" || url.hostname === "amazon.in" || url.hostname === "amzn.to"), id + ": expected a secure Amazon India link");
+        requireValue(url.protocol === "https:", id + ": partner links must use https");
       } catch (_) { errors.push(id + ": malformed affiliate URL"); }
     }
   }

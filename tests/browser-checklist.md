@@ -1,5 +1,13 @@
 # Browser QA
 
+## 14 December 2026: home order and no Amazon affiliates
+
+- 375 px and 1366 px: menu reads Wellness · Shop · Check-in · Learn; home sections in order Wellness, best sellers, check-ins, Learn (6 guides + "See all 19 guides"); hero circles link to #/care, #/yoga, #/sathi, #/trainers, #/membership; no horizontal overflow; no console errors.
+- Shop, product page, How it works, Terms: no "Amazon Associate" text; How it works and Terms carry the partner-brand line.
+- Vitamin D at 10/10: shop picks section shown, no Amazon wording, shop link present.
+- Hindi: home headings and menu translated (सेहत · दुकान · जाँच · जानें); switching back restores English.
+- Node: scoring 16, validator PASS (one expected "no partner links yet" warning), validator regressions, summary 7, account 11, pathways 13, pages test; static Learn pages rebuilt with Wellness in their menu.
+
 ## Full Hindi — 14 December 2026
 
 - **Before the dictionary:** with Hindi on, a sweep of 29 screens plus the starter result, About you errors, a Moderate and a High result, and quiz questions collected 410 English strings.
