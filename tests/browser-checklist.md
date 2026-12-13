@@ -1,5 +1,21 @@
 # Browser QA
 
+## Full Hindi — 14 December 2026
+
+- **Before the dictionary:** with Hindi on, a sweep of 29 screens plus the starter result, About you errors, a Moderate and a High result, and quiz questions collected 410 English strings.
+- **After the dictionary:** what remains is intentional:
+  - the "English" switch button;
+  - source names;
+  - Amazon's disclosure;
+  - email addresses;
+  - acronyms such as DNA, mg and WHO.
+- **Content:** page titles switch (e.g. "विटामिन D · सवाल 1", "विटामिन D का नतीजा"), and so do screen-reader announcements.
+- **Vitamin D result (woman 45–59, all 4s), on a phone:** 8/10, band ज़्यादा, the Hindi interpretation, the drivers in Hindi and the prominent callout in Hindi. No overflow.
+- **Switching back to English** restores every text, with no Devanagari left on the result or the Iron guide. `lang` returns to en and the stored choice is cleared.
+- **Validator:** every number in every Hindi text matches the English. It caught one extra "6" (from "B6") in the B6 guide, which was fixed.
+- No console errors.
+- **Not tested:** a fluent reader's review, screen readers reading Hindi, and real phones.
+
 ## Listen and Amazon prices — 14 December 2026
 
 - **Amazon prices:**

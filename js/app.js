@@ -530,7 +530,7 @@
     if (!link) return;
     link.hidden = S.accountStatus === "off";
     var user = signedInUser();
-    link.setAttribute("aria-label", user ? "Your account" : "Sign in");
+    link.setAttribute("aria-label", tr(user ? "Your account" : "Sign in"));
     link.classList.toggle("signed-in", !!user);
   }
   function setMessage(container, text, kind) {

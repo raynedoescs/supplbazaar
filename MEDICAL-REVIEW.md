@@ -663,6 +663,19 @@ Not yet published. For clinical and legal review before it is:
 - **Yoga, Sathi and Trainers:** exercise safety notes ask people to check with a doctor first. The Sathi "family note" is described as shared only if the parent agrees.
 - **Hindi (beta):** only navigation, the Wellness hub and the Sathi page are translated. No medical guidance is translated.
 
+## Hindi translation (added 14 December 2026)
+
+Pressing हिन्दी now shows Hindi for all medical content: questions, answer labels, score messages, callouts, reference intakes, upper limits, food lists, Learn guides, the starter questions and the Wellness pages.
+
+- The translation is machine-assisted and has **not** been reviewed by a fluent speaker or a clinician. A note under the language button says so.
+- An automatic check guarantees that every number matches the English. It does not check meaning.
+- **Priorities for a fluent medical reviewer:**
+  - the callouts and score messages (`data/i18n-hi-core.js`);
+  - the upper-limit and "too much" texts;
+  - pregnancy wording;
+  - medicine names (transliterated, e.g. ओमेप्राज़ोल);
+  - the consistent terms chosen: जाँच for check-in, पौधों पर आधारित आहार for plant-based diet, पेशाब बढ़ाने वाली गोलियाँ for water tablets.
+
 ## Review decisions still needed
 
 - Verify adult references and safety limits against NIH ODS and the applicable ICMR-NIN guidance for India. Values are not interchangeable across agencies or life stages.

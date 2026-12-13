@@ -1,7 +1,7 @@
 // Hindi (beta). The app swaps any piece of on-screen text that exactly matches a key below.
-// Covered so far: the menu, the footer, the Wellness hub and the Sathi 60+ page.
-// Check-ins, results and Learn guides stay in English until a fluent reviewer has checked a medical
-// translation: a wrong word in health advice is worse than no translation.
+// Since 14 December 2026 the whole site is translated (owner request: pressing Hindi turns everything into
+// Hindi). Content lives in data/i18n-hi-*.js; interface wording in data/i18n-hi-ui.js. It is machine-assisted
+// and still needs a fluent medical reviewer; the validator checks every number matches the English.
 // To translate more, add "English text": "हिन्दी text" pairs. The English must match the screen exactly.
 // If you edit English wording in data/services.js, update its key here (the validator warns when one is missing).
 (function (S) {
@@ -10,7 +10,7 @@
   S.i18n.hi = {
     name: "हिन्दी",
     data: {},
-    note: "हिन्दी अभी मेनू, सेहत और साथी 60+ पेजों पर उपलब्ध है। बाक़ी पेज अभी अंग्रेज़ी में हैं।",
+    note: "यह हिन्दी अनुवाद मशीन की मदद से किया गया है और अभी किसी विशेषज्ञ ने इसकी जाँच नहीं की है। अगर कुछ साफ़ न लगे, तो English पर जाएँ। अंक और मात्राएँ अंग्रेज़ी संस्करण जैसी ही हैं।",
     text: {
       // Menu and footer
       "Shop": "दुकान",

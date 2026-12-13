@@ -225,6 +225,16 @@ The owner asked for a separate design for laptops and desktops, keeping the phon
 - The only markup change is that the result is split into `.result-summary` and `.result-detail`; on phones these are plain blocks.
 - Larger text (1.2×) is capped so it never makes the page wider than the window.
 
+## Full Hindi (14 December 2026)
+
+The owner asked that pressing हिन्दी turns everything into Hindi. Everything now switches: menu and footer, home, all 19 check-ins (190 questions and answer labels), results (score messages, callouts, guidance, next steps), all 19 Learn guides, shop, product pages, About, How it works, Contact, Terms, Privacy, Wellness pages and "Where should I start?". Screen-reader announcements and page titles switch too.
+
+- **How it works:** content is translated at the data level. `data/i18n-hi-core.js`, `i18n-hi-nutrients*.js` and `i18n-hi-learn*.js` hold Hindi versions shaped like the English data. `js/i18n.js` writes them into `window.SUPL` when Hindi is chosen, and restores a saved English copy when switching back, so screens need no special code. Interface wording from `js/app.js` is translated after each screen is drawn, from the dictionary and patterns in `data/i18n-hi-ui.js`.
+- **Safety net:** `node tests/validate-data.js` fails if any number in a Hindi text differs from the English text it replaces (doses, limits, ages, years), if a Hindi entry points at an id that doesn't exist, or if diagnostic wording appears. It warns about any nutrient or question still missing a translation (currently none).
+- **Kept in English on purpose:** Amazon's required disclosure sentence, source names (e.g. "NIH ODS · Iron"), the brand name and email addresses. Numbers and units (mg, mcg, IU) stay in standard numerals.
+- **Not yet reviewed:** the Hindi is machine-assisted. A note under the button says so. A fluent reviewer, ideally with medical knowledge, should check it before it is promoted (see MEDICAL-REVIEW.md). The search pages in `learn/` are English only.
+- **Adding or changing English text:** update the matching Hindi entry too. For new interface wording in `js/app.js`, add a line to `data/i18n-hi-ui.js`.
+
 ## Listen (read aloud) and the Amazon price rule (14 December 2026)
 
 - **Listen.** A "Listen" button on each question, the score panel and "Food comes first" on results, every Learn section and the guide header, and whole pages (About, Terms, Privacy, How it works, Contact, Wellness pages). It uses the browser's built-in speech (Web Speech API): free, with no download and no dependency. It prefers an on-device Indian-English voice (tested: "Microsoft Heera"), reads in short pieces (some browsers stop long speech), reads a question with its five answer labels, and skips icons, buttons and decorative labels. Pressing again or changing screen stops it. In Hindi mode it uses a Hindi voice; if the device has none it shows how to add one instead of reading Hindi badly. The privacy page explains that online voices send the text being read to the browser's maker.

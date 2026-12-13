@@ -579,6 +579,14 @@ main.tr-wipe { animation: wipeContent 560ms linear both; }
 .listen-note { margin: -4px 0 12px; }
 .doctor-callout.prominent .listen-btn { color: #fff; }
 
+/* Hindi: Devanagari needs normal letter spacing (spacing breaks joined letters) and taller lines for vowel marks. */
+html[lang="hi"] h1, html[lang="hi"] h2, html[lang="hi"] h3, html[lang="hi"] .eyebrow, html[lang="hi"] .wordmark ~ * , html[lang="hi"] .learn-group-title, html[lang="hi"] .plan-for, html[lang="hi"] .svc-week .when { letter-spacing: 0; }
+html[lang="hi"] h1 { line-height: 1.3; }
+html[lang="hi"] h2, html[lang="hi"] .category-card h2, html[lang="hi"] .nutrient-card h2 { line-height: 1.35; }
+html[lang="hi"] .eyebrow { text-transform: none; font-size: 12px; }
+html[lang="hi"] .question-copy h1 { line-height: 1.4; }
+html[lang="hi"] .tile-labels { line-height: 1.4; }
+
 /* ---- Larger screens (25 November 2026). The phone design above is unchanged below 720 px. ---- */
 /* Tablet: a wider column and more cards per row. */
 @media (min-width: 720px) {

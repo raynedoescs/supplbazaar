@@ -247,11 +247,47 @@ function validateWellness(S, { warnings, requireValue, text }) {
   const hi = S.i18n && S.i18n.hi;
   if (hi) {
     requireValue(text(hi.note) && hi.text && Object.entries(hi.text).every(([k, v]) => text(k) && text(v)), "Hindi: note and text pairs are required");
-    // Warn when wording on the fully translated pages has changed without its Hindi being updated.
-    if (sv && sv.sathi) {
-      const expected = [...(sv.sections || []).flatMap(s => [s.name, s.blurb]), sv.soon, sv.sathi.intro, sv.sathi.promise, sv.sathi.safety,
-        ...sv.sathi.week.flatMap(w => [w.name, w.when, w.about]), ...sv.sathi.belonging, ...sv.sathi.easy];
-      for (const english of expected) if (!Object.prototype.hasOwnProperty.call(hi.text, english)) warnings.push("Hindi translation missing for: " + english);
+    // Hindi content (data/i18n-hi-*.js) must point at things that exist, and every number in a Hindi text must
+    // match the English text it replaces, so a dose, limit or age can never be mistranslated.
+    const numbersOf = value => (String(value).match(/\d[\d,.]*\d|\d/g) || []).map(x => x.replace(/,/g, "")).sort().join(" ");
+    const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+    const compare = (en, tr, path) => {
+      if (tr === undefined) return;
+      if (typeof tr === "string") {
+        requireValue(typeof en === "string", "Hindi " + path + ": no English text at this place");
+        if (typeof en === "string") requireValue(numbersOf(en) === numbersOf(tr), "Hindi " + path + ": numbers differ from English (" + numbersOf(en) + " vs " + numbersOf(tr) + ")");
+        requireValue(!/\byou (are|'re|’re) deficient|\byou lack/i.test(tr), "Hindi " + path + ": diagnostic wording");
+        return;
+      }
+      if (Array.isArray(en) && isObj(tr) && en.length && isObj(en[0]) && "id" in en[0]) {
+        for (const id of Object.keys(tr)) {
+          const item = en.find(x => x.id === id);
+          requireValue(!!item, "Hindi " + path + ": unknown id " + id);
+          if (item) compare(item, tr[id], path + "." + id);
+        }
+      } else if (Array.isArray(en) && Array.isArray(tr)) {
+        if (en.every(x => typeof x === "string")) requireValue(tr.every(x => typeof x === "string" && x.trim()), "Hindi " + path + ": list must be text");
+        else { requireValue(tr.length <= en.length, "Hindi " + path + ": longer than the English list"); tr.forEach((x, i) => compare(en[i], x, path + "[" + i + "]")); }
+      } else if (isObj(en) && isObj(tr)) {
+        for (const key of Object.keys(tr)) {
+          if (key === "questions" && Array.isArray(en.questions)) {
+            for (const qid of Object.keys(tr.questions)) {
+              const q = en.questions.find(x => x.id === qid);
+              requireValue(!!q, "Hindi " + path + ": unknown question " + qid);
+              if (q) compare(q, tr.questions[qid], path + "." + qid);
+            }
+          } else compare(en[key], tr[key], path + "." + key);
+        }
+      } else requireValue(false, "Hindi " + path + ": shape does not match the English data");
+    };
+    compare(S, hi.data || {}, "data");
+    const done = id => hi.data && hi.data.nutrients && hi.data.nutrients[id] && hi.data.learn && hi.data.learn[id];
+    const missing = (S.nutrients || []).filter(n => !done(n.id)).map(n => n.id);
+    if (missing.length) warnings.push("Hindi: no check-in or Learn translation yet for " + missing.join(", "));
+    for (const n of S.nutrients || []) {
+      const t = hi.data && hi.data.nutrients && hi.data.nutrients[n.id];
+      const left = t ? n.questions.filter(q => !(t.questions || {})[q.id]).map(q => q.id) : [];
+      if (left.length) warnings.push("Hindi " + n.id + ": questions not translated: " + left.join(", "));
     }
   }
 }
