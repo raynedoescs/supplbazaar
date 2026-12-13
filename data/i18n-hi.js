@@ -23,6 +23,10 @@
       "Terms": "शर्तें",
       "Privacy": "निजता",
       "Larger text": "बड़े अक्षर",
+      "Listen": "सुनें",
+      "Stop": "रोकें",
+      "Answers": "उत्तर",
+      "This device has no Hindi voice yet. You can add one in your phone or computer's text-to-speech settings.": "इस डिवाइस में अभी हिन्दी आवाज़ नहीं है। आप इसे अपने फ़ोन या कंप्यूटर की टेक्स्ट-टू-स्पीच सेटिंग में जोड़ सकते हैं।",
       "Home": "होम",
       "Back": "वापस",
 

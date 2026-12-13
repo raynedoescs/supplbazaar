@@ -567,6 +567,18 @@ main.tr-wipe { animation: wipeContent 560ms linear both; }
   .answer-tile[aria-pressed="true"], .meter-step.filled { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .answer-tile[aria-pressed="true"] { border: 3px solid HighlightText; }
 }
+/* Listen (read aloud). */
+.listen-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; margin: 0 0 12px; padding: 0 13px; border: 1.5px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font-size: 12.5px; font-weight: 750; }
+.listen-btn .icon { width: 17px; height: 17px; }
+.listen-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.learn-hero .listen-btn[aria-pressed="true"] { background: #fff; color: var(--ink); }
+.learn-section { position: relative; }
+.learn-section > .listen-btn { position: absolute; top: 16px; right: 16px; margin: 0; }
+.learn-section > .listen-btn ~ h2 { padding-right: 104px; }
+.question-copy > .listen-btn { margin-bottom: 16px; }
+.listen-note { margin: -4px 0 12px; }
+.doctor-callout.prominent .listen-btn { color: #fff; }
+
 /* ---- Larger screens (25 November 2026). The phone design above is unchanged below 720 px. ---- */
 /* Tablet: a wider column and more cards per row. */
 @media (min-width: 720px) {

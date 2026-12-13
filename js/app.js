@@ -244,6 +244,7 @@
     if (focus) focus.focus({ preventScroll: true });
     if (hindi()) translate(main);
     enhance(main);
+    addListenButtons(main);
   }
   function sourceLinks(n) {
     return (n.sources || []).map(function (source) {
@@ -341,7 +342,7 @@
     show('<section class="quiz-screen"><div class="quiz-nav">' + back + '<span class="eyebrow">' + escape(n.name) + '</span></div>' +
       '<div class="progress-label"><span>YOUR CHECK-IN</span><span><b>' + (index + 1) + '</b> / ' + qs.length + '</span></div>' +
       '<progress class="quiz-progress" max="' + qs.length + '" value="' + (index + 1) + '" aria-label="Question ' + (index + 1) + ' of ' + qs.length + '"></progress>' +
-      '<div class="question-copy"><p class="eyebrow">On a scale of 1–' + maxAnswer + '</p><h1 id="screen-title" tabindex="-1">' + escape(q.text) + '</h1></div>' +
+      '<div class="question-copy" data-listen-with=".tile-labels"><p class="eyebrow">On a scale of 1–' + maxAnswer + '</p><h1 id="screen-title" tabindex="-1">' + escape(q.text) + '</h1></div>' +
       '<div class="answer-grid" role="group" aria-labelledby="screen-title">' + tiles + '</div>' +
       '<div class="tile-labels" aria-hidden="true">' + tileLabels + '</div>' +
       '<p class="tap-hint">Tap the answer that fits best. You can go back.</p>' +
@@ -889,6 +890,7 @@
       '<p class="lead">You can shop and take every check-in without an account. Nothing you answer is stored unless you sign in and choose to save a check-in.</p>' +
       '<h2 class="heading-icon">' + icon("user") + 'Who is responsible.</h2><p>Supl is run by ' + escape(owner) + '. For any privacy question, request or grievance, contact ' + contact + '. We aim to respond within 30 days.</p>' +
       '<h2 class="heading-icon">' + icon("check") + 'Without an account.</h2><p>Check-in answers and your “About you” choices (sex at birth, age group, and for women pregnancy and menopause) stay in this browser tab’s memory and are cleared when you refresh or close it. They are not sent anywhere. Your sort choices in the shop are not stored either. If you turn on larger text or Hindi, that choice alone is remembered in this browser so it is still on next time; it never leaves your device.</p>' +
+      '<p><b>Listen</b> reads text aloud with your device’s own voices, and Supl prefers voices that work offline. If your browser only has an online voice, the text being read is sent to your browser’s maker to turn it into sound, under their privacy policy. Nothing is read unless you press Listen.</p>' +
       '<h2 class="heading-icon">' + icon("lock") + 'With an account.</h2><p>We store your email address, how you sign in (email or Google), and the date you agreed to saving. If you sign in with Google, we receive your email address from Google; we do not receive your Google password or contacts.</p>' +
       '<p>When you choose <b>Save</b> on a result, we store that check-in’s ten answers, its score, its band, the date, and the parts of “About you” that shaped it: your sex at birth, your age group and (for women) whether you have been through menopause. We do not store whether you are pregnant or breastfeeding. Answers about symptoms are health-related information, so we only save them with your explicit consent, given in the save box. We use them only to show your history and summary to you. We do not sell your data, use it for advertising, or share it with shops or brands.</p>' +
       '<p>Your sign-in stays active on this device until you sign out (a session token is kept in this browser’s local storage for that purpose only). During Google sign-in, an unsaved result and your “About you” choices are kept in this tab for a moment so they can be restored, then removed.</p>' +
@@ -1415,10 +1417,101 @@
     if (note) { note.hidden = lang !== "hi"; if (S.i18n && S.i18n.hi) note.textContent = S.i18n.hi.note; }
   }
 
+  // ---- Listen: read text aloud (owner request, 14 December 2026) ----
+  // Uses the voices built into the phone, computer or browser (the Web Speech API): free, nothing to download.
+  // A "Listen" button is added to each block below; pressing it again, or changing screen, stops it.
+  // On-device voices are preferred, because some browsers' online voices send the text being read to the
+  // browser maker. Answers are never read out unless the person presses Listen on their own result.
+  var LISTEN_TARGETS = ".question-copy, .result-summary, .guidance, .learn-hero, .learn-section, article.about, article.svc";
+  var speech = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window ? window.speechSynthesis : null;
+  var speaking = null; // the button whose text is being read
+  function stopSpeaking() {
+    if (!speech) return;
+    speech.cancel();
+    if (speaking) setListenButton(speaking, false);
+    speaking = null;
+  }
+  function setListenButton(button, on) {
+    button.setAttribute("aria-pressed", String(on));
+    button.querySelector(".listen-text").textContent = tr(on ? "Stop" : "Listen");
+  }
+  // Plain text of a block: hidden duplicates, buttons and icons are skipped; each line becomes a sentence.
+  function readableText(el) {
+    var copy = el.cloneNode(true);
+    copy.querySelectorAll('.listen-btn, .listen-note, [aria-hidden="true"], button, svg, script, style, .trust-links, .learn-jump, .meter-labels').forEach(function (n) { n.remove(); });
+    copy.querySelectorAll("p, li, h1, h2, h3, td, th, tr, summary, blockquote, div, section, footer, legend, label").forEach(function (n) { n.insertAdjacentText("afterend", "\n"); });
+    var lines = copy.textContent.split("\n").map(function (line) { return line.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+    if (el.dataset.listenWith) {
+      var labels = Array.prototype.map.call(document.querySelectorAll(el.dataset.listenWith + " > *"), function (n, i) { return (i + 1) + ", " + n.textContent.trim(); });
+      if (labels.length) lines.push(tr("Answers") + ": " + labels.join(". "));
+    }
+    return lines.map(function (line) { return /[.!?।:]$/.test(line) ? line : line + "."; }).join(" ");
+  }
+  // Short pieces read more reliably than one long one: some browsers stop speaking after about 15 seconds.
+  function speechChunks(text) {
+    var sentences = text.match(/[^.!?।]+[.!?।]+|[^.!?।]+$/g) || [text];
+    var chunks = [], current = "";
+    sentences.forEach(function (s) {
+      if ((current + s).length > 220 && current) { chunks.push(current.trim()); current = ""; }
+      current += s;
+    });
+    if (current.trim()) chunks.push(current.trim());
+    return chunks;
+  }
+  function pickVoice(code) {
+    var voices = speech.getVoices();
+    var prefs = code === "hi" ? ["hi-in", "hi"] : ["en-in", "en-gb", "en-us", "en"];
+    for (var i = 0; i < prefs.length; i++) {
+      var matches = voices.filter(function (v) { return v.lang.replace("_", "-").toLowerCase().indexOf(prefs[i]) === 0; });
+      var local = matches.find(function (v) { return v.localService; });
+      if (local || matches[0]) return local || matches[0];
+    }
+    return null;
+  }
+  function speak(button) {
+    var target = button.closest(LISTEN_TARGETS);
+    if (!speech || !target) return;
+    var again = speaking === button;
+    stopSpeaking();
+    if (again) return;
+    var code = lang === "hi" ? "hi" : "en";
+    var voice = pickVoice(code);
+    var note = button.nextElementSibling && button.nextElementSibling.classList.contains("listen-note") ? button.nextElementSibling : null;
+    if (code === "hi" && !voice) {
+      if (note) { note.hidden = false; note.textContent = tr("This device has no Hindi voice yet. You can add one in your phone or computer's text-to-speech settings."); }
+      return;
+    }
+    if (note) note.hidden = true;
+    speaking = button;
+    setListenButton(button, true);
+    var chunks = speechChunks(readableText(target));
+    chunks.forEach(function (chunk, i) {
+      var u = new SpeechSynthesisUtterance(chunk);
+      u.lang = voice ? voice.lang : (code === "hi" ? "hi-IN" : "en-IN");
+      if (voice) u.voice = voice;
+      u.rate = 0.95;
+      if (i === chunks.length - 1) u.onend = function () { if (speaking === button) { setListenButton(button, false); speaking = null; } };
+      u.onerror = function () { if (speaking === button) { setListenButton(button, false); speaking = null; } };
+      speech.speak(u);
+    });
+  }
+  function addListenButtons(scope) {
+    if (!speech || !scope) return;
+    scope.querySelectorAll(LISTEN_TARGETS).forEach(function (target) {
+      if (target.querySelector(":scope > .listen-btn")) return;
+      // Inside a page that already has a Listen button for the whole page, sections don't get their own.
+      if (target.parentElement && target.parentElement.closest(LISTEN_TARGETS)) return;
+      target.insertAdjacentHTML("afterbegin", '<button type="button" class="listen-btn" data-action="listen" aria-pressed="false">' + icon("speaker") + '<span class="listen-text">' + tr("Listen") + '</span></button><p class="listen-note small-note" role="status" hidden></p>');
+    });
+  }
+  // Chrome loads its voice list late; nothing to do but make sure it is requested early.
+  if (speech && speech.getVoices) speech.getVoices();
+
   function render() {
     // Cancelling pending advance prevents a delayed click from changing another route.
     window.clearTimeout(advanceTimer);
     window.clearTimeout(scoreTimer);
+    stopSpeaking();
     locked = false;
     active = null;
     renderToken += 1;
@@ -1535,6 +1628,7 @@
       return;
     }
     if (action && action.dataset.action === "save-checkin") { saveCheckin(action); return; }
+    if (action && action.dataset.action === "listen") { speak(action); return; }
     if (action && action.dataset.action === "starter-edit") { starterDone = false; starterScreen(); return; }
     if (action && action.dataset.action === "text-size") {
       bigText = !bigText;

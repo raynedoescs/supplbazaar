@@ -1,5 +1,19 @@
 # Browser QA
 
+## Listen and Amazon prices — 14 December 2026
+
+- **Amazon prices:**
+  - On the shop, no product shows a ₹ figure: all 6 cards say "See price on Amazon". The sort menu offers Featured and Newest only.
+  - The product page shows "See price on Amazon", and the screen-reader announcement has no price.
+  - Published together with the desktop layout from a copy of the live version, without the Wellness pages. Live files confirmed: `showsPrice` and the desktop CSS are present; `data/services.js` and `js/pathways.js` return 404.
+- **Listen** (speech was intercepted to record what is sent, since audio can't be heard here):
+  - **Iron guide:** 6 buttons (header + 5 sections). "How much you need" was read in 3 pieces with the on-device "Microsoft Heera – English (India)" voice. The button showed "Stop" (`aria-pressed` true) while reading and returned to "Listen" when pressed again.
+  - **Question:** reads the scale line, the question, then "Answers: 1, None. 2, A little…".
+  - **Result:** reads the name, "Score 6 out of 10", band, interpretation, drivers and callout. Meter end labels are skipped.
+  - **Hindi mode on Sathi:** the button says सुनें. This machine has no Hindi voice, so nothing was read and the Hindi note on adding a voice appeared.
+  - **Layout:** the section button sits in the top-right corner without narrowing the text, at 375 and 1366 px.
+- **Not tested:** actual sound on real phones, or with a Hindi voice installed.
+
 ## Laptop and desktop layout — 25 November 2026
 
 - **Overflow sweep:** 15 routes (home, check-in hub, category, quiz, Learn list and guide, shop, product, About, Terms, Wellness, Yoga, Sathi, Membership, starter) at 820, 1024, 1366 and 1920 px wide. Nothing was wider than the window, measured after the screen-change animations finish.

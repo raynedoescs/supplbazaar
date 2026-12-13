@@ -225,6 +225,12 @@ The owner asked for a separate design for laptops and desktops, keeping the phon
 - The only markup change is that the result is split into `.result-summary` and `.result-detail`; on phones these are plain blocks.
 - Larger text (1.2×) is capped so it never makes the page wider than the window.
 
+## Listen (read aloud) and the Amazon price rule (14 December 2026)
+
+- **Listen.** A "Listen" button on each question, the score panel and "Food comes first" on results, every Learn section and the guide header, and whole pages (About, Terms, Privacy, How it works, Contact, Wellness pages). It uses the browser's built-in speech (Web Speech API): free, with no download and no dependency. It prefers an on-device Indian-English voice (tested: "Microsoft Heera"), reads in short pieces (some browsers stop long speech), reads a question with its five answer labels, and skips icons, buttons and decorative labels. Pressing again or changing screen stops it. In Hindi mode it uses a Hindi voice; if the device has none it shows how to add one instead of reading Hindi badly. The privacy page explains that online voices send the text being read to the browser's maker.
+  - It cannot save an audio file: browsers don't allow recording their speech. Downloadable "voice memos" would need recordings made in advance with a text-to-speech service, for example for the Learn guides. That is a possible later step, at that service's cost.
+- **Amazon prices (published).** Amazon's Associates rules forbid showing Amazon prices that don't come from their live product feed. Amazon-linked products therefore show "See price on Amazon", price sorting appears only when at least two listed products show a price, and the validator no longer requires a price for Amazon products.
+
 ## How to add a nutrient
 
 1. Copy one complete nutrient object inside a loaded `data/*.js` file's `S.nutrients.push(...)` list. Keep commas between objects.
