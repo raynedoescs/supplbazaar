@@ -377,11 +377,11 @@
         (picks.length ? '<a class="button secondary" href="#/shop/for/' + escape(n.id) + '">' + label(n.icon || "bag", "See " + escape(n.name) + " in the Supl shop") + '<span aria-hidden="true">→</span></a>' : "") +
         '</div>' + (links.length ? '<p class="disclosure">' + escape(S.affiliate.disclosure) + '</p>' : "") + '</section>';
     }
-    show('<section class="result-screen"><p class="eyebrow">Your check-in, complete</p><h1 id="screen-title" tabindex="-1">' + escape(n.name) + '</h1>' +
+    show('<section class="result-screen"><div class="result-summary"><p class="eyebrow">Your check-in, complete</p><h1 id="screen-title" tabindex="-1">' + escape(n.name) + '</h1>' +
       '<div class="score-row"><p class="score"><span class="sr-only">Score ' + result.score + ' out of ' + maxScore + '</span><span aria-hidden="true"><span class="score-num">' + result.score + '</span><span class="score-max">/' + maxScore + '</span></span></p><span class="band-label">' + escape(band.label) + '</span></div>' +
       '<div class="score-meter" style="--score-steps:' + maxScore + '" role="meter" aria-label="Questionnaire risk score" aria-valuemin="1" aria-valuemax="' + maxScore + '" aria-valuenow="' + result.score + '" aria-valuetext="' + result.score + ' out of ' + maxScore + ', ' + escape(band.label) + '">' + meter + '</div>' +
       '<div class="meter-labels"><span>1 · Lower</span><span>Higher · ' + maxScore + '</span></div><p class="interpretation">' + escape(copy.interpretations[result.score]) + '</p>' + driversLine(scored) + callout + pregnancyNote() +
-      '<p class="score-context">' + escape(copy.limitation) + '</p>' + affiliate +
+      '<p class="score-context">' + escape(copy.limitation) + '</p></div><div class="result-detail">' + affiliate +
       '<section class="guidance" aria-labelledby="guidance-title"><p class="eyebrow">Start with understanding</p><h2 id="guidance-title">Food comes first.</h2><p>' + escape(n.summary) + '</p>' +
       '<h3 class="heading-icon">' + icon("chart") + 'Daily reference</h3>' + referenceHtml(n) +
       '<h3 class="heading-icon">' + icon("leaf") + escape(n.foodSourcesLabel || "Food sources") + '</h3><ul class="food-list">' + n.foodSources.map(function (food) { return '<li>' + escape(food) + '</li>'; }).join("") + '</ul>' +
@@ -390,7 +390,7 @@
       '<a class="text-link" href="' + (picks.length ? "#/shop/for/" + escape(n.id) : "#/shop") + '">' + icon("bag") + (picks.length ? 'Browse ' + escape(n.name) + ' in the Supl shop' : 'Browse the Supl shop') + ' <span aria-hidden="true">→</span></a></div></section>' +
       (hasAffiliate ? "" : caution(n)) + savePanelShell() +
       '<nav class="result-actions" aria-label="Next check"><button class="button primary" type="button" data-action="retake" data-nutrient="' + escape(n.id) + '">' + label("retake", "Retake this check") + '</button><a class="button secondary" href="#/c/' + escape(n.category) + '">' + label("grid", "Pick another nutrient") + '<span aria-hidden="true">→</span></a><a class="home-link" href="#/">' + icon("home") + 'Home</a></nav>' +
-      '<p class="small-note">' + escape(copy.safety) + '</p><p class="result-disclaimer">' + escape(copy.disclaimer) + '</p></section>', n.name + " result", n.name + ": " + result.score + " out of " + maxScore + ". " + band.label + " questionnaire score.");
+      '<p class="small-note">' + escape(copy.safety) + '</p><p class="result-disclaimer">' + escape(copy.disclaimer) + '</p></div></section>', n.name + " result", n.name + ": " + result.score + " out of " + maxScore + ". " + band.label + " questionnaire score.");
     fillSavePanel(n);
     animateScore(result.score);
   }
@@ -411,7 +411,11 @@
     var c = shopCategoryById(p.category);
     return [p.icon, linked && linked.icon, c && c.icon, "bottle"].find(function (name) { return name && S.icons && S.icons[name]; });
   }
+  // Amazon's Associates rules forbid showing Amazon prices that don't come from Amazon's own live product feed,
+  // so Amazon-linked products send people to Amazon for the price (owner-approved launch fix, 14 December 2026).
+  function showsPrice(p) { return !isAmazon(p.buyUrl) && Number.isFinite(p.price); }
   function priceTag(p) {
+    if (!showsPrice(p)) return '<p class="price price-elsewhere">' + (isAmazon(p.buyUrl) ? "See price on Amazon" : "See price at the seller") + '</p>';
     var off = Number.isFinite(p.mrp) && p.mrp > p.price ? Math.round(100 * (p.mrp - p.price) / p.mrp) : 0;
     return '<p class="price"><span class="sr-only">Price </span>' + money(p.price) +
       (off ? ' <s><span class="sr-only">was </span>' + money(p.mrp) + '</s> <span class="saving">' + off + '% off</span>' : "") + '</p>';
@@ -425,8 +429,11 @@
   }
   function sortProducts(list) {
     var sorted = list.slice();
-    if (shopSort === "price-low") sorted.sort(function (a, b) { return a.price - b.price; });
-    if (shopSort === "price-high") sorted.sort(function (a, b) { return b.price - a.price; });
+    // Price sorting uses only prices that are shown; products without one keep their place at the end.
+    var price = function (p) { return showsPrice(p) ? p.price : null; };
+    var byPrice = function (dir) { return function (a, b) { var x = price(a), y = price(b); return x === null ? (y === null ? 0 : 1) : y === null ? -1 : dir * (x - y); }; };
+    if (shopSort === "price-low") sorted.sort(byPrice(1));
+    if (shopSort === "price-high") sorted.sort(byPrice(-1));
     if (shopSort === "newest") sorted.sort(function (a, b) { return String(b.added || "").localeCompare(String(a.added || "")); });
     return sorted;
   }
@@ -454,7 +461,10 @@
       ? '<p>Products listed for ' + escape(filter.nutrient.name) + '. Your check-in score does not mean you need to buy anything.</p>' + caution(filter.nutrient) +
         '<a class="text-link" href="#/q/' + escape(filter.nutrient.id) + '">' + icon("check") + 'Take the ' + escape(filter.nutrient.name) + ' check-in <span aria-hidden="true">↗</span></a>'
       : '<p>Vitamins, minerals and everyday essentials. Not sure where to start? <a href="#/check">Take a 2-minute check-in</a>.</p>';
-    var options = [["featured", "Featured"], ["price-low", "Price: low to high"], ["price-high", "Price: high to low"], ["newest", "Newest"]].map(function (o) {
+    // Price sorting is offered only when at least two listed products show a price.
+    var priced = list.filter(showsPrice).length >= 2;
+    if (!priced && /^price/.test(shopSort)) shopSort = "featured";
+    var options = [["featured", "Featured"], ["price-low", "Price: low to high"], ["price-high", "Price: high to low"], ["newest", "Newest"]].filter(function (o) { return priced || !/^price/.test(o[0]); }).map(function (o) {
       return '<option value="' + o[0] + '"' + (o[0] === shopSort ? " selected" : "") + '>' + o[1] + '</option>';
     }).join("");
     show((filter && filter.nutrient ? backLink("#/shop", "All products") : "") +
@@ -488,7 +498,7 @@
         return '<a class="button secondary" href="#/q/' + escape(n.id) + '">' + label(n.icon || "check", "Take the " + escape(n.name) + " check-in") + '<span aria-hidden="true">→</span></a>';
       }).join("") + '</div>' : "") +
       '<p class="small-note">Prices and availability are set by the seller and may change. Supl does not test products.</p>' + shopNote(false) + '</article>',
-      p.name, p.name + ". " + money(p.price) + ".");
+      p.name, p.name + (showsPrice(p) ? ". " + money(p.price) + "." : "."));
   }
 
   // ---- Accounts ----
